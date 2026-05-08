@@ -1,0 +1,139 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Support â€” Graphite</title>
+    <link rel="stylesheet" href="style.css">
+    <script>try{var m=localStorage.getItem('sidebarMode');if(m==='expanded'||m==='collapsed')document.documentElement.classList.add('sidebar-'+m);if(m!=='expanded'&&m!=='collapsed'&&sessionStorage.getItem('sidebarNavHover')){document.documentElement.classList.add('sidebar-nav-open');sessionStorage.removeItem('sidebarNavHover')}}catch(e){}</script>
+    <style>
+        .page-header { margin-bottom: 2rem; }
+        .page-header h1 { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.3rem; }
+        .page-header p  { font-size: 0.875rem; color: var(--text-muted); }
+
+        .support-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .support-card h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.2rem; }
+        .support-card p  { font-size: 0.83rem; color: var(--text-muted); }
+
+        .btn-support { background: var(--accent); color: #fff; padding: 0.5rem 1.1rem; border-radius: var(--radius-sm); font-size: 0.83rem; font-weight: 600; white-space: nowrap; transition: background var(--transition); }
+        .btn-support:hover { background: var(--accent-hover); text-decoration: none; }
+
+        .faq-section { margin-top: 2rem; }
+        .faq-heading { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 0.75rem; }
+
+        .faq-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: 0.5rem; }
+        .faq-item dt { font-size: 0.875rem; font-weight: 600; margin-bottom: 0.35rem; }
+        .faq-item dd { font-size: 0.83rem; color: var(--text-muted); line-height: 1.6; }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-mark">G</div>
+            <span class="logo-text">Graphite</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="index.html" class="nav-item">
+                <span class="nav-icon"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1L1 7h2v7h4v-4h2v4h4V7h2L8 1z"/></svg></span>
+                <span class="nav-label">Home</span>
+            </a>
+            <a href="commands.html" class="nav-item">
+                <span class="nav-icon"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="3" width="14" height="2" rx="1"/><rect x="1" y="7" width="14" height="2" rx="1"/><rect x="1" y="11" width="14" height="2" rx="1"/></svg></span>
+                <span class="nav-label">Commands</span>
+            </a>
+            <a href="support.html" class="nav-item active">
+                <span class="nav-icon"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 2h12a1 1 0 011 1v8a1 1 0 01-1 1H5l-3 2V3a1 1 0 011-1z"/></svg></span>
+                <span class="nav-label">Support</span>
+            </a>
+            <div class="sidebar-divider"></div>
+            <a href="dashboard.html" class="nav-item">
+                <span class="nav-icon"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg></span>
+                <span class="nav-label">Dashboard</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <button class="mode-trigger" title="Sidebar layout">
+                <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="2" width="3" height="12" rx="1"/><rect x="6" y="2" width="9" height="12" rx="1"/></svg>
+            </button>
+        </div>
+    </aside>
+
+    
+    <div class="app-layout">
+        <div class="topbar">
+            <a href="index.html">Home</a>
+            <span class="sep">/</span>
+            <span class="current">Support</span>
+        </div>
+
+        <div class="page page-narrow">
+            <div class="page-header">
+                <h1>Support</h1>
+                <p>Need help? We've got you covered.</p>
+            </div>
+
+            <div class="support-card">
+                <div>
+                    <h3>Support Server</h3>
+                    <p>Join the Graphite Discord for live help from the team.</p>
+                </div>
+                <a href="#" class="btn-support">Join Server</a>
+            </div>
+
+            <div class="support-card">
+                <div>
+                    <h3>Dashboard</h3>
+                    <p>Configure Graphite directly from your browser.</p>
+                </div>
+                <a href="dashboard.html" class="btn-support">Open Dashboard</a>
+            </div>
+
+            <div class="faq-section">
+                <p class="faq-heading">Common Issues</p>
+                <dl>
+                    <div class="faq-item">
+                        <dt>Graphite isn't responding to commands</dt>
+                        <dd>Make sure Graphite has permission to view and send messages in that channel, and that slash commands are enabled for the bot in your server settings.</dd>
+                    </div>
+                    <div class="faq-item">
+                        <dt>Mod logs aren't showing up</dt>
+                        <dd>Use the dashboard to set a log channel under Mod Logs. Make sure Graphite can send messages and embed links in that channel.</dd>
+                    </div>
+                    <div class="faq-item">
+                        <dt>Automod isn't catching messages</dt>
+                        <dd>Verify that the Automod module is enabled in the dashboard and that at least one rule is configured.</dd>
+                    </div>
+                    <div class="faq-item">
+                        <dt>The bot can't mute or ban a user</dt>
+                        <dd>Graphite's role must be higher than the target user's highest role. Administrators and server owners cannot be actioned by the bot.</dd>
+                    </div>
+                </dl>
+            </div>
+        </div>
+
+        <footer>
+            <span>&copy; 2026 Graphite Bot</span>
+            <a href="privacy.html">Privacy Policy</a>
+            <a href="terms.html">Terms of Service</a>
+        </footer>
+    </div>
+
+    <script src="nav.js"></script>
+</body>
+</html>
+
+
+

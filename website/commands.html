@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Commands &ndash; Graphite</title>
+    <link rel="stylesheet" href="style.css">
+    <script>try{var m=localStorage.getItem('sidebarMode');if(m==='expanded'||m==='collapsed')document.documentElement.classList.add('sidebar-'+m);if(m!=='expanded'&&m!=='collapsed'&&sessionStorage.getItem('sidebarNavHover')){document.documentElement.classList.add('sidebar-nav-open');sessionStorage.removeItem('sidebarNavHover')}}catch(e){}</script>
+    <style>
+        html { scroll-behavior: smooth; }
+
+        .commands-layout {
+            display: grid;
+            grid-template-columns: 170px 1fr;
+            gap: 2.5rem;
+            align-items: start;
+        }
+
+        @media (max-width: 680px) {
+            .commands-layout { grid-template-columns: 1fr; }
+            .commands-nav { position: static; }
+        }
+
+        .commands-nav {
+            position: sticky;
+            top: calc(var(--topbar-h) + 1.5rem);
+        }
+
+        .commands-nav-label {
+            font-size: 0.68rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            padding: 0 0.5rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .commands-nav ul { list-style: none; display: flex; flex-direction: column; gap: 0.1rem; }
+
+        .commands-nav a {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.83rem;
+            color: var(--text-muted);
+            padding: 0.35rem 0.5rem;
+            border-radius: 6px;
+            transition: color var(--transition), background var(--transition);
+        }
+
+        .commands-nav a:hover { color: var(--text); background: var(--surface); text-decoration: none; }
+        .commands-nav a.active { color: var(--text); background: var(--surface); }
+        .nav-premium { font-size: 0.65rem; padding: 0.1rem 0.35rem; border-radius: 3px; background: rgba(255,185,0,0.12); color: #c9982a; border: 1px solid rgba(255,185,0,0.25); flex-shrink: 0; }
+
+        .cmd-section { margin-bottom: 3rem; scroll-margin-top: calc(var(--topbar-h) + 1.5rem); }
+        .cmd-section h2 {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+        }
+
+        .cmd-table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; font-size: 0.875rem; table-layout: fixed; }
+        .cmd-table thead { background: var(--surface-raised); }
+        .cmd-table th { text-align: left; padding: 0.65rem 1rem; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); border-bottom: 1px solid var(--border); }
+        .cmd-table td { padding: 0.7rem 1rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+        .cmd-table tr:last-child td { border-bottom: none; }
+        .cmd-table tr:hover td { background: var(--surface-raised); }
+        .cmd-table th:first-child, .cmd-table td:first-child { width: 210px; }
+        .cmd-table th:last-child,  .cmd-table td:last-child  { width: 155px; }
+
+        .cmd-name { font-family: "Consolas", "SF Mono", monospace; font-size: 0.85rem; color: var(--accent); }
+        .perm-badge { display: inline-block; font-size: 0.72rem; padding: 0.15rem 0.45rem; border-radius: 4px; background: rgba(88,101,242,0.12); color: var(--accent); border: 1px solid rgba(88,101,242,0.25); }
+
+        .page-header { margin-bottom: 2rem; }
+        .page-header h1 { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.3rem; }
+        .page-header p  { font-size: 0.875rem; color: var(--text-muted); }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-mark">G</div>
+            <span class="logo-text">Graphite</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="index.html" class="nav-item">
+                <span class="nav-icon"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1L1 7h2v7h4v-4h2v4h4V7h2L8 1z"/></svg></span>
+                <span class="nav-label">Home</span>
+            </a>
+            <a href="commands.html" class="nav-item active">
+                <span class="nav-icon"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="3" width="14" height="2" rx="1"/><rect x="1" y="7" width="14" height="2" rx="1"/><rect x="1" y="11" width="14" height="2" rx="1"/></svg></span>
+                <span class="nav-label">Commands</span>
+            </a>
+            <a href="support.html" class="nav-item">
+                <span class="nav-icon"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 2h12a1 1 0 011 1v8a1 1 0 01-1 1H5l-3 2V3a1 1 0 011-1z"/></svg></span>
+                <span class="nav-label">Support</span>
+            </a>
+            <div class="sidebar-divider"></div>
+            <a href="dashboard.html" class="nav-item">
+                <span class="nav-icon"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg></span>
+                <span class="nav-label">Dashboard</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <button class="mode-trigger" title="Sidebar layout">
+                <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="2" width="3" height="12" rx="1"/><rect x="6" y="2" width="9" height="12" rx="1"/></svg>
+            </button>
+        </div>
+    </aside>
+
+    <div class="app-layout">
+        <div class="topbar">
+            <a href="index.html">Home</a>
+            <span class="sep">/</span>
+            <span class="current">Commands</span>
+        </div>
+
+        <div class="page">
+            <div class="page-header">
+                <h1>Commands</h1>
+                <p>All slash commands available in Graphite, organized by module.</p>
+            </div>
+
+            <div class="commands-layout">
+
+                <nav class="commands-nav">
+                    <p class="commands-nav-label">Categories</p>
+                    <ul>
+                        <li><a href="#mod-safety">Moderation &amp; Safety</a></li>
+                        <li><a href="#logging">Logging</a></li>
+                        <li><a href="#utility">Utility</a></li>
+                        <li><a href="#community">Community</a></li>
+                        <li><a href="#fun">Fun &amp; Engagement</a></li>
+                        <li><a href="#levels">Levels</a></li>
+                        <li><a href="#giveaways">Giveaways <span class="nav-premium">Premium</span></a></li>
+                        <li><a href="#roles">Roles</a></li>
+                        <li><a href="#music">Music <span class="nav-premium">Premium</span></a></li>
+                        <li><a href="#ai">AI &amp; Analytics <span class="nav-premium">Premium</span></a></li>
+                        <li><a href="#info">Info</a></li>
+                    </ul>
+                </nav>
+
+                <div class="commands-content">
+
+                    <!-- ── Moderation & Safety ─────────────────────────────── -->
+                    <div class="cmd-section" id="mod-safety">
+                        <h2>Moderation &amp; Safety</h2>
+                        <table class="cmd-table">
+                            <thead><tr><th>Command</th><th>Description</th><th>Permission</th></tr></thead>
+                            <tbody>
+                                <tr><td><span class="cmd-name">/warn</span></td><td>Warn a user under a specific category with automatic escalation</td><td><span class="perm-badge">Moderate Members</span></td></tr>
+                                <tr><td><span class="cmd-name">/mute</span></td><td>Timeout a user for a specified duration</td><td><span class="perm-badge">Moderate Members</span></td></tr>
+                                <tr><td><span class="cmd-name">/unmute</span></td><td>Remove a timeout from a user early</td><td><span class="perm-badge">Moderate Members</span></td></tr>
+                                <tr><td><span class="cmd-name">/kick</span></td><td>Kick a user from the server</td><td><span class="perm-badge">Kick Members</span></td></tr>
+                                <tr><td><span class="cmd-name">/ban</span></td><td>Permanently ban a user from the server</td><td><span class="perm-badge">Ban Members</span></td></tr>
+                                <tr><td><span class="cmd-name">/tempban</span></td><td>Temporarily ban a user for a specified duration</td><td><span class="perm-badge">Ban Members</span></td></tr>
+                                <tr><td><span class="cmd-name">/unban</span></td><td>Unban a previously banned user</td><td><span class="perm-badge">Ban Members</span></td></tr>
+                                <tr><td><span class="cmd-name">/softban</span></td><td>Ban then immediately unban to delete a user's recent messages</td><td><span class="perm-badge">Ban Members</span></td></tr>
+                                <tr><td><span class="cmd-name">/case</span></td><td>Look up a specific moderation case by ID</td><td><span class="perm-badge">Manage Messages</span></td></tr>
+                                <tr><td><span class="cmd-name">/case edit</span></td><td>Edit the reason on an existing case</td><td><span class="perm-badge">Manage Messages</span></td></tr>
+                                <tr><td><span class="cmd-name">/case delete</span></td><td>Delete a case from the record</td><td><span class="perm-badge">Manage Guild</span></td></tr>
+                                <tr><td><span class="cmd-name">/history</span></td><td>View all infractions for a user</td><td><span class="perm-badge">Manage Messages</span></td></tr>
+                                <tr><td><span class="cmd-name">/history clear</span></td><td>Wipe all cases for a user</td><td><span class="perm-badge">Manage Guild</span></td></tr>
+                                <tr><td><span class="cmd-name">/note</span></td><td>Add a private moderator note to a user's record</td><td><span class="perm-badge">Manage Messages</span></td></tr>
+                                <tr><td><span class="cmd-name">/mop</span></td><td>Bulk delete messages in a channel</td><td><span class="perm-badge">Manage Messages</span></td></tr>
+                                <tr><td><span class="cmd-name">/slowmode</span></td><td>Set a slowmode delay on the current channel</td><td><span class="perm-badge">Manage Channels</span></td></tr>
+                                <tr><td><span class="cmd-name">/lock</span></td><td>Prevent everyone from sending messages in a channel</td><td><span class="perm-badge">Manage Channels</span></td></tr>
+                                <tr><td><span class="cmd-name">/unlock</span></td><td>Restore send permissions to a locked channel</td><td><span class="perm-badge">Manage Channels</span></td></tr>
+                                <tr><td><span class="cmd-name">/dehoist</span></td><td>Manually trigger a dehoist pass on all members</td><td><span class="perm-badge">Manage Nicknames</span></td></tr>
+                                <tr><td><span class="cmd-name">/altdetection enable</span></td><td>Enable alt account detection for this server</td><td><span class="perm-badge">Manage Guild</span></td></tr>
+                                <tr><td><span class="cmd-name">/altdetection disable</span></td><td>Disable alt account detection</td><td><span class="perm-badge">Manage Guild</span></td></tr>
+                                <tr><td><span class="cmd-name">/altdetection threshold</span></td><td>Set the minimum account age (in days) allowed to join</td><td><span class="perm-badge">Manage Guild</span></td></tr>
+                                <tr><td><span class="cmd-name">/raidmode enable</span></td><td>Manually enable raid mode lockdown</td><td><span class="perm-badge">Manage Guild</span></td></tr>
+                                <tr><td><span class="cmd-name">/raidmode disable</span></td><td>Disable raid mode and restore normal permissions</td><td><span class="perm-badge">Manage Guild</span></td></tr>
+                                <tr><td><span class="cmd-name">/raidmode status</span></td><td>Check whether raid mode is currently active</td><td><span class="perm-badge">Manage Messages</span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- ── Logging ────────────────────────────────────────── -->
+                    <div class="cmd-section" id="logging">
+                        <h2>Logging</h2>
+                        <table class="cmd-table">
+                            <thead><tr><th>Command</th><th>Description</th><th>Permission</th></tr></thead>
+                            <tbody>
+                                <tr><td><span class="cmd-name">/modlog channel</span></td><td>Set the channel for moderation action logs</td><td><span class="perm-badge">Administrator</span></td></tr>
+                                <tr><td><span class="cmd-name">/modlog enable</span></td><td>Enable mod logging for this server</td><td><span class="perm-badge">Manage Guild</span></td></tr>
+                                <tr><td><span class="cmd-name">/modlog disable</span></td><td>Disable mod logging for this server</td><td><span class="perm-badge">Manage Guild</span></td></tr>
+                                <tr><td><span class="cmd-name">/voicelog channel</span></td><td>Set the channel for voice activity logs</td><td><span class="perm-badge">Administrator</span></td></tr>
+                                <tr><td><span class="cmd-name">/voicelog enable</span></td><td>Enable voice logging</td><td><span class="perm-badge">Manage Guild</span></td></tr>
+                                <tr><td><span class="cmd-name">/voicelog disable</span></td><td>Disable voice logging</td><td><span class="perm-badge">Manage Guild</span></td></tr>
+                                <tr><td><span class="cmd-name">/rolelog channel</span></td><td>Set the channel for role and nickname change logs</td><td><span class="perm-badge">Administrator</span></td></tr>
+                                <tr><td><span class="cmd-name">/rolelog enable</span></td><td>Enable role and nickname logging</td><td><span class="perm-badge">Manage Guild</span></td></tr>
+                                <tr><td><span class="cmd-name">/serverlog channel</span></td><td>Set the channel for server setting change logs</td><td><span class="perm-badge">Administrator</span></td></tr>
+                                <tr><td><span class="cmd-name">/serverlog enable</span></td><td>Enable server change logging</td><td><span class="perm-badge">Manage Guild</span></td></tr>
+                                <tr><td><span class="cmd-name">/invites</span></td><td>View your invite usage count and who you've invited</td><td><span class="perm-badge">None</span></td></tr>
+                                <tr><td><span class="cmd-name">/invites top</span></td><td>Show the server invite leaderboard</td><td><span class="perm-badge">None</span></td></tr>
+                                <tr><td><span class="cmd-name">/invites reset</span></td><td>Reset a user's invite count</td><td><span class="perm-badge">Manage Guild</span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- ── Utility ────────────────────────────────────────── -->
+                    <div class="cmd-section" id="utility">
+                        <h2>Utility</h2>
+                        <table class="cmd-table">
+                            <thead><tr><th>Command</th><th>Description</th><th>Permission</th></tr></thead>
+                            <tbody>
+                                <tr><td><span class="cmd-name">/setup</span></td><td>Run the guided setup wizard for Graphite</td><td><span class="perm-badge">Administrator</span></td></tr>
+                                <tr><td><span class="cmd-name">/settings</span></td><td>View and edit all current bot settings</td><td><span class="perm-badge">Manage Guild</span></td></tr>
+                                <tr><td><span class="cmd-name">/ignore</span></td><td>Prevent Graphite from responding in a channel</td><td><span class="perm-badge">Manage Channels</span></td></tr>
+                                <tr><td><span class="cmd-name">/unignore</span></td><td>Re-enable Graphite in a previously ignored channel</td><td><span class="perm-badge">Manage Channels</span></td></tr>
+                                <tr><td><span class="cmd-name">/ping</span></td><td>Check the bot's current latency</td><td><span class="perm-badge">None</span></td></tr>
+                                <tr><td><span class="cmd-name">/invite</span></td><td>Get the invite link to add Graphite to another server</td><td><span class="perm-badge">None</span></td></tr>
+                                <tr><td><span class="cmd-name">/afk</span></td><td>Set an AFK status shown when someone mentions you</td><td><span class="perm-badge">None</span></td></tr>
+                                <tr><td><span class="cmd-name">/suggest</span></td><td>Submit a suggestion to the server staff</td><td><span class="perm-badge">None</span></td></tr>
+                                <tr><td><span class="cmd-name">/report</span></td><td>Report a user to the moderation team</td><td><span class="perm-badge">None</span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- ── Community ─────────────────────────────────────── -->
+                    <div class="cmd-section" id="community">
+                        <h2>Community</h2>
+                        <table class="cmd-table">
+                            <thead><tr><th>Command</th><th>Description</th><th>Permission</th></tr></thead>
+                            <tbody>
+                                <tr><td><span class="cmd-name">/poll create</span></td><td>Create a timed poll with up to 10 options</td><td><span class="perm-badge">Configurable</span></td></tr>
+                                <tr><td><span class="cmd-name">/poll end</span></td><td>End a poll early and display results</td><td><span class="perm-badge">Manage Messages</span></td></tr>
+                                <tr><td><span class="cmd-name">/poll list</span></td><td>List all active polls in this server</td><td><span class="perm-badge">None</span></td></tr>
+                                <tr><td><span class="cmd-name">/remind</span></td><td>Set a reminder for yourself or a channel</td><td><span class="perm-badge">None</span></td></tr>
+                                <tr><td><span class="cmd-name">/reminders list</span></td><td>View your pending reminders</td><td><span class="perm-badge">None</span></td></tr>
+                                <tr><td><span class="cmd-name">/reminders delete</span></td><td>Cancel a pending reminder</td><td><span class="perm-badge">None</span></td></tr>
+                                <tr><td><span class="cmd-name">/starboard channel</span></td><td>Set the channel to post starred messages in</td><td><span class="perm-badge">Manage Guild</span></td></tr>
+                                <tr><td><span class="cmd-name">/starboard threshold</span></td><td>Set how many stars are needed to post</td><td><span class="perm-badge">Manage Guild</span></td></tr>
+                                <tr><td><span class="cmd-name">/starboard ignore</span></td><td>Exclude a channel from the starboard</td><td><span class="perm-badge">Manage Guild</span></td></tr>
+                                <tr><td><span class="cmd-name">/ticket open</span></td><td>Open a new support ticket</td><td><span class="perm-badge">None</span></td></tr>
+                                <tr><td><span class="cmd-name">/ticket close</span></td><td>Close and archive the current ticket</td><td><span class="perm-badge">Configurable</span></td></tr>
+                                <tr><td><span class="cmd-name">/ticket add</span></td><td>Add a user to the current ticket channel</td><td><span class="perm-badge">Manage Messages</span></td></tr>
+                                <tr><td><span class="cmd-name">/ticket remove</span></td><td>Remove a user from the current ticket channel</td><td><span class="perm-badge">Manage Messages</span></td></tr>
+                                <tr><td><span class="cmd-name">/ticket transcript</span></td><td>Generate a transcript of the current ticket</td><td><span class="perm-badge">Manage Messages</span></td></tr>
+                                <tr><td><span class="cmd-name">/stats setup</span></td><td>Configure live server stat voice channels</td><td><span class="perm-badge">Manage Channels</span></td></tr>
+                                <tr><td><span class="cmd-name">/rolemenu create</span></td><td>Create a button-based role selection menu</td><td><span class="perm-badge">Manage Roles</span></td></tr>
+                                <tr><td><span class="cmd-name">/rolemenu delete</span></td><td>Delete an existing role menu</td><td><span class="perm-badge">Manage Roles</span></td></tr>
+                                <tr><td><span class="cmd-name">/rolemenu post</span></td><td>Post a role menu to a channel</td><td><span class="perm-badge">Manage Roles</span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- ── Fun & Engagement ───────────────────────────────── -->
+                    <div class="cmd-section" id="fun">
+                        <h2>Fun &amp; Engagement</h2>
+                        <table class="cmd-table">
+                            <thead><tr><th>Command</th><th>Description</th><th>Permission</th></tr></thead>
+                            <tbody>
+                                <tr><td><span class="cmd-name">/trivia start</span></td><td>Start a trivia game in the current channel</td><td><span class="perm-badge">None</span></td></tr>
+                                <tr><td><span class="cmd-name">/trivia stop</span></td><td>End an in-progress trivia game</td><td><span class="perm-badge">Manage Messages</span></td></tr>
+                                <tr><td><span class="cmd-name">/trivia leaderboard</span></td><td>Show the top trivia scorers in this server</td><td><span class="perm-badge">None</span></td></tr>
+                                <tr><td><span class="cmd-name">/balance</span></td><td>Check your or another user's currency balance</td><td><span class="perm-badge">None</span></td></tr>
+                                <tr><td><span class="cmd-name">/daily</span></td><td>Claim your daily currency reward</td><td><span class="perm-badge">None</span></td></tr>
+                                <tr><td><span class="cmd-name">/pay</span></td><td>Transfer currency to another member</td><td><span class="perm-badge">None</span></td></tr>
+                                <tr><td><span class="cmd-name">/shop</span></td><td>Browse the server shop</td><td><span class="perm-badge">None</span></td></tr>
+                                <tr><td><span class="cmd-name">/buy</span></td><td>Purchase an item from the shop</td><td><span class="perm-badge">None</span></td></tr>
+                                <tr><td><span class="cmd-name">/eco leaderboard</span></td><td>Show the richest members in the server</td><td><span class="perm-badge">None</span></td></tr>
+                                <tr><td><span class="cmd-name">/cmd add</span></td><td>Create a custom slash command with a set response</td><td><span class="perm-badge">Manage Guild</span></td></tr>
+                                <tr><td><span class="cmd-name">/cmd remove</span></td><td>Delete a custom command</td><td><span class="perm-badge">Manage Guild</span></td></tr>
+                                <tr><td><span class="cmd-name">/cmd list</span></td><td>List all custom commands for this server</td><td><span class="perm-badge">None</span></td></tr>
+                                <tr><td><span class="cmd-name">/birthday set</span></td><td>Set your birthday (month and day)</td><td><span class="perm-badge">None</span></td></tr>
+                                <tr><td><span class="cmd-name">/birthday view</span></td><td>View your or another user's birthday</td><td><span class="perm-badge">None</span></td></tr>
+                                <tr><td><span class="cmd-name">/birthday remove</span></td><td>Remove your birthday from the server</td><td><span class="perm-badge">None</span></td></tr>
+                                <tr><td><span class="cmd-name">/confess</span></td><td>Submit an anonymous confession to the confessions channel</td><td><span class="perm-badge">None</span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- ── Levels (Premium) ───────────────────────────────── -->
+                    <div class="cmd-section" id="levels">
+                        <h2>Levels</h2>
+                        <table class="cmd-table">
+                            <thead><tr><th>Command</th><th>Description</th><th>Permission</th></tr></thead>
+                            <tbody>
+                                <tr><td><span class="cmd-name">/rank</span></td><td>View your current level and XP progress</td><td><span class="perm-badge">None</span></td></tr>
+                                <tr><td><span class="cmd-name">/leaderboard</span></td><td>Show the top members by XP in this server</td><td><span class="perm-badge">None</span></td></tr>
+                                <tr><td><span class="cmd-name">/xp give</span></td><td>Manually grant XP to a user</td><td><span class="perm-badge">Manage Guild</span></td></tr>
+                                <tr><td><span class="cmd-name">/xp remove</span></td><td>Remove XP from a user</td><td><span class="perm-badge">Manage Guild</span></td></tr>
+                                <tr><td><span class="cmd-name">/xp reset</span></td><td>Reset a user's XP and level to zero</td><td><span class="perm-badge">Manage Guild</span></td></tr>
+                                <tr><td><span class="cmd-name">/xp multiplier</span></td><td>Set a global XP multiplier (e.g. during events)</td><td><span class="perm-badge">Manage Guild</span></td></tr>
+                                <tr><td><span class="cmd-name">/xp blockchannel</span></td><td>Prevent XP from being earned in a specific channel</td><td><span class="perm-badge">Manage Channels</span></td></tr>
+                                <tr><td><span class="cmd-name">/levelrole add</span></td><td>Assign a role to be given when a member reaches a level</td><td><span class="perm-badge">Manage Roles</span></td></tr>
+                                <tr><td><span class="cmd-name">/levelrole remove</span></td><td>Remove a level-role reward</td><td><span class="perm-badge">Manage Roles</span></td></tr>
+                                <tr><td><span class="cmd-name">/levelrole list</span></td><td>List all configured level-role rewards</td><td><span class="perm-badge">None</span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- ── Giveaways (Premium) ────────────────────────────── -->
+                    <div class="cmd-section" id="giveaways">
+                        <h2>Giveaways &nbsp;<span class="badge badge-premium" style="font-size:0.65rem;vertical-align:middle;">Premium</span></h2>
+                        <table class="cmd-table">
+                            <thead><tr><th>Command</th><th>Description</th><th>Permission</th></tr></thead>
+                            <tbody>
+                                <tr><td><span class="cmd-name">/giveaway start</span></td><td>Start a new giveaway in the current channel</td><td><span class="perm-badge">Manage Server</span></td></tr>
+                                <tr><td><span class="cmd-name">/giveaway end</span></td><td>End a giveaway early and pick a winner</td><td><span class="perm-badge">Manage Server</span></td></tr>
+                                <tr><td><span class="cmd-name">/giveaway reroll</span></td><td>Reroll the winner of a completed giveaway</td><td><span class="perm-badge">Manage Server</span></td></tr>
+                                <tr><td><span class="cmd-name">/giveaway cancel</span></td><td>Cancel an ongoing giveaway without picking a winner</td><td><span class="perm-badge">Manage Server</span></td></tr>
+                                <tr><td><span class="cmd-name">/giveaway list</span></td><td>List all active giveaways in this server</td><td><span class="perm-badge">Manage Server</span></td></tr>
+                                <tr><td><span class="cmd-name">/giveaway edit</span></td><td>Edit the prize, duration, or winner count of a running giveaway</td><td><span class="perm-badge">Manage Server</span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- ── Roles ──────────────────────────────────────────── -->
+                    <div class="cmd-section" id="roles">
+                        <h2>Roles</h2>
+                        <table class="cmd-table">
+                            <thead><tr><th>Command</th><th>Description</th><th>Permission</th></tr></thead>
+                            <tbody>
+                                <tr><td><span class="cmd-name">/role add</span></td><td>Add a role to a user</td><td><span class="perm-badge">Manage Roles</span></td></tr>
+                                <tr><td><span class="cmd-name">/role remove</span></td><td>Remove a role from a user</td><td><span class="perm-badge">Manage Roles</span></td></tr>
+                                <tr><td><span class="cmd-name">/role info</span></td><td>Show information about a role (members, permissions, color)</td><td><span class="perm-badge">None</span></td></tr>
+                                <tr><td><span class="cmd-name">/autorole set</span></td><td>Assign a role automatically when a new member joins</td><td><span class="perm-badge">Manage Roles</span></td></tr>
+                                <tr><td><span class="cmd-name">/autorole remove</span></td><td>Remove the auto-assigned join role</td><td><span class="perm-badge">Manage Roles</span></td></tr>
+                                <tr><td><span class="cmd-name">/reactionrole create</span></td><td>Create a reaction role panel on a message <span style="font-size:0.75rem;color:var(--text-muted)">(Premium)</span></td><td><span class="perm-badge">Manage Roles</span></td></tr>
+                                <tr><td><span class="cmd-name">/reactionrole delete</span></td><td>Remove a reaction role panel <span style="font-size:0.75rem;color:var(--text-muted)">(Premium)</span></td><td><span class="perm-badge">Manage Roles</span></td></tr>
+                                <tr><td><span class="cmd-name">/reactionrole list</span></td><td>List all active reaction role panels <span style="font-size:0.75rem;color:var(--text-muted)">(Premium)</span></td><td><span class="perm-badge">Manage Roles</span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- ── Music (Premium) ────────────────────────────────── -->
+                    <div class="cmd-section" id="music">
+                        <h2>Music &amp; Voice &nbsp;<span class="badge badge-premium" style="font-size:0.65rem;vertical-align:middle;">Premium</span></h2>
+                        <table class="cmd-table">
+                            <thead><tr><th>Command</th><th>Description</th><th>Permission</th></tr></thead>
+                            <tbody>
+                                <tr><td><span class="cmd-name">/play</span></td><td>Play a song or playlist from a URL or search query</td><td><span class="perm-badge">None</span></td></tr>
+                                <tr><td><span class="cmd-name">/pause</span></td><td>Pause the current track</td><td><span class="perm-badge">None</span></td></tr>
+                                <tr><td><span class="cmd-name">/resume</span></td><td>Resume a paused track</td><td><span class="perm-badge">None</span></td></tr>
+                                <tr><td><span class="cmd-name">/skip</span></td><td>Skip the current track (or vote to skip)</td><td><span class="perm-badge">None</span></td></tr>
+                                <tr><td><span class="cmd-name">/stop</span></td><td>Stop playback and clear the queue</td><td><span class="perm-badge">DJ Role</span></td></tr>
+                                <tr><td><span class="cmd-name">/queue</span></td><td>View the current song queue</td><td><span class="perm-badge">None</span></td></tr>
+                                <tr><td><span class="cmd-name">/nowplaying</span></td><td>Show info about the currently playing track</td><td><span class="perm-badge">None</span></td></tr>
+                                <tr><td><span class="cmd-name">/volume</span></td><td>Set the playback volume (1–100)</td><td><span class="perm-badge">DJ Role</span></td></tr>
+                                <tr><td><span class="cmd-name">/shuffle</span></td><td>Shuffle the current queue</td><td><span class="perm-badge">DJ Role</span></td></tr>
+                                <tr><td><span class="cmd-name">/move</span></td><td>Move a track to a different position in the queue</td><td><span class="perm-badge">DJ Role</span></td></tr>
+                                <tr><td><span class="cmd-name">/remove</span></td><td>Remove a specific track from the queue</td><td><span class="perm-badge">DJ Role</span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- ── AI & Analytics (Premium) ───────────────────────── -->
+                    <div class="cmd-section" id="ai">
+                        <h2>AI &amp; Analytics &nbsp;<span class="badge badge-premium" style="font-size:0.65rem;vertical-align:middle;">Premium</span></h2>
+                        <table class="cmd-table">
+                            <thead><tr><th>Command</th><th>Description</th><th>Permission</th></tr></thead>
+                            <tbody>
+                                <tr><td><span class="cmd-name">/aimod enable</span></td><td>Enable AI-powered message moderation</td><td><span class="perm-badge">Manage Guild</span></td></tr>
+                                <tr><td><span class="cmd-name">/aimod disable</span></td><td>Disable AI moderation</td><td><span class="perm-badge">Manage Guild</span></td></tr>
+                                <tr><td><span class="cmd-name">/aimod sensitivity</span></td><td>Set the detection sensitivity level</td><td><span class="perm-badge">Manage Guild</span></td></tr>
+                                <tr><td><span class="cmd-name">/aimod status</span></td><td>Show current AI moderation settings and recent actions</td><td><span class="perm-badge">Manage Messages</span></td></tr>
+                                <tr><td><span class="cmd-name">/analytics report</span></td><td>Generate and post an activity report now</td><td><span class="perm-badge">Manage Guild</span></td></tr>
+                                <tr><td><span class="cmd-name">/analytics stats</span></td><td>Show a quick summary of recent server activity</td><td><span class="perm-badge">Manage Messages</span></td></tr>
+                                <tr><td><span class="cmd-name">/crosspost add</span></td><td>Add a target server/channel for crossposting</td><td><span class="perm-badge">Administrator</span></td></tr>
+                                <tr><td><span class="cmd-name">/crosspost remove</span></td><td>Remove a crosspost target</td><td><span class="perm-badge">Administrator</span></td></tr>
+                                <tr><td><span class="cmd-name">/crosspost list</span></td><td>List all active crosspost targets for a channel</td><td><span class="perm-badge">Manage Guild</span></td></tr>
+                                <tr><td><span class="cmd-name">/brand name</span></td><td>Set the bot's nickname in this server</td><td><span class="perm-badge">Manage Guild</span></td></tr>
+                                <tr><td><span class="cmd-name">/brand avatar</span></td><td>Set a custom avatar URL for the bot in this server</td><td><span class="perm-badge">Manage Guild</span></td></tr>
+                                <tr><td><span class="cmd-name">/brand status</span></td><td>Set a custom status message and type</td><td><span class="perm-badge">Manage Guild</span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- ── Info ───────────────────────────────────────────── -->
+                    <div class="cmd-section" id="info">
+                        <h2>Info</h2>
+                        <table class="cmd-table">
+                            <thead><tr><th>Command</th><th>Description</th><th>Permission</th></tr></thead>
+                            <tbody>
+                                <tr><td><span class="cmd-name">/userinfo</span></td><td>Show detailed info about a user (joined, roles, cases)</td><td><span class="perm-badge">None</span></td></tr>
+                                <tr><td><span class="cmd-name">/serverinfo</span></td><td>Display stats and details about the current server</td><td><span class="perm-badge">None</span></td></tr>
+                                <tr><td><span class="cmd-name">/channelinfo</span></td><td>Show details about a channel</td><td><span class="perm-badge">None</span></td></tr>
+                                <tr><td><span class="cmd-name">/roleinfo</span></td><td>Display info about a specific role</td><td><span class="perm-badge">None</span></td></tr>
+                                <tr><td><span class="cmd-name">/avatar</span></td><td>Fetch a user's full-size avatar</td><td><span class="perm-badge">None</span></td></tr>
+                                <tr><td><span class="cmd-name">/banner</span></td><td>Fetch a user's profile banner</td><td><span class="perm-badge">None</span></td></tr>
+                                <tr><td><span class="cmd-name">/botinfo</span></td><td>Show Graphite's version, uptime, and server count</td><td><span class="perm-badge">None</span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <span>&copy; 2026 Graphite Bot</span>
+            <a href="privacy.html">Privacy Policy</a>
+            <a href="terms.html">Terms of Service</a>
+        </footer>
+    </div>
+
+    <script>
+        const sections = document.querySelectorAll('.cmd-section');
+        const navLinks = document.querySelectorAll('.commands-nav a');
+
+        function setActive(id) {
+            navLinks.forEach(a => a.classList.remove('active'));
+            const link = document.querySelector(`.commands-nav a[href="#${id}"]`);
+            if (link) link.classList.add('active');
+        }
+
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) setActive(entry.target.id);
+            });
+        }, { rootMargin: '-20% 0px -70% 0px' });
+
+        sections.forEach(s => observer.observe(s));
+
+        window.addEventListener('scroll', () => {
+            if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 10) {
+                setActive(sections[sections.length - 1].id);
+            }
+        }, { passive: true });
+    </script>
+
+    <script src="nav.js"></script>
+</body>
+</html>

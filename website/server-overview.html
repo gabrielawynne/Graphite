@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Server Settings &ndash; Graphite</title>
+    <link rel="stylesheet" href="style.css">
+    <script>try{var m=localStorage.getItem('sidebarMode');if(m==='expanded'||m==='collapsed')document.documentElement.classList.add('sidebar-'+m);if(m!=='expanded'&&m!=='collapsed'&&sessionStorage.getItem('sidebarNavHover')){document.documentElement.classList.add('sidebar-nav-open');sessionStorage.removeItem('sidebarNavHover')}}catch(e){}</script>
+    <style>
+        .settings-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+        .settings-card-header {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+        .settings-card-body { padding: 1.25rem; }
+
+        .settings-row {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: 1rem 2rem;
+            align-items: center;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .settings-row:last-child { border-bottom: none; padding-bottom: 0; }
+        .settings-row:first-child { padding-top: 0; }
+        .settings-label { font-size: 0.85rem; font-weight: 500; }
+        .settings-hint  { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.2rem; }
+        .settings-input {
+            background: var(--surface-raised);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text);
+            padding: 0.45rem 0.65rem;
+            font-size: 0.85rem;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .settings-input:focus { border-color: var(--accent); outline: none; }
+        select.settings-input { cursor: pointer; }
+
+        .server-identity {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.25rem;
+            border-bottom: 1px solid var(--border);
+            background: var(--surface-raised);
+        }
+        .server-identity img {
+            width: 56px; height: 56px; border-radius: 50%; object-fit: cover;
+        }
+        .server-identity-info { display: flex; flex-direction: column; gap: 0.2rem; }
+        .server-identity-name { font-size: 1rem; font-weight: 700; }
+        .server-identity-id { font-size: 0.75rem; color: var(--text-muted); font-family: monospace; }
+
+        .btn-row { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem; }
+
+        @media (max-width: 600px) {
+            .settings-row { grid-template-columns: 1fr; gap: 0.4rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-mark">G</div>
+            <span class="logo-text">Graphite</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="index.html" class="nav-item">
+                <span class="nav-icon"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1L1 7h2v7h4v-4h2v4h4V7h2L8 1z"/></svg></span>
+                <span class="nav-label">Home</span>
+            </a>
+            <a href="commands.html" class="nav-item">
+                <span class="nav-icon"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="3" width="14" height="2" rx="1"/><rect x="1" y="7" width="14" height="2" rx="1"/><rect x="1" y="11" width="14" height="2" rx="1"/></svg></span>
+                <span class="nav-label">Commands</span>
+            </a>
+            <a href="support.html" class="nav-item">
+                <span class="nav-icon"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 2h12a1 1 0 011 1v8a1 1 0 01-1 1H5l-3 2V3a1 1 0 011-1z"/></svg></span>
+                <span class="nav-label">Support</span>
+            </a>
+            <div class="sidebar-divider"></div>
+            <a href="dashboard.html" class="nav-item active">
+                <span class="nav-icon"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg></span>
+                <span class="nav-label">Dashboard</span>
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <button class="mode-trigger" title="Sidebar layout">
+                <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="2" width="3" height="12" rx="1"/><rect x="6" y="2" width="9" height="12" rx="1"/></svg>
+            </button>
+        </div>
+    </aside>
+
+    <div class="app-layout">
+        <div class="topbar">
+            <a href="index.html">Home</a>
+            <span class="sep">/</span>
+            <a href="dashboard.html">Server Selection</a>
+            <span class="sep">/</span>
+            <a href="server-overview.html" id="bc-server">My Server</a>
+            <span class="sep">/</span>
+            <span class="current">Server</span>
+        </div>
+
+        <script>try{var _gi=new URLSearchParams(location.search).get('guild');if(_gi){var _gc=localStorage.getItem('guild_'+_gi);if(_gc)document.getElementById('bc-server').textContent=JSON.parse(_gc).name}}catch(e){}</script>
+        <div class="server-subnav">
+            <a href="server-overview.html" class="subnav-link active" data-page="server-overview">Server</a>
+            <a href="modules.html" class="subnav-link" data-page="modules">Modules</a>
+            <a href="server-commands.html" class="subnav-link" data-page="server-commands">Commands</a>
+            <a href="server-logs.html" class="subnav-link" data-page="server-logs">Logs</a>
+        </div>
+
+        <div class="page">
+
+            <div class="server-bar">
+                <img src="https://cdn.discordapp.com/embed/avatars/0.png" alt="Server Icon" id="server-icon">
+                <span class="server-name" id="server-name">My Server</span>
+                <a href="dashboard.html" class="switch-link">Switch Server</a>
+            </div>
+
+            <p class="section-heading">Server Info</p>
+            <div class="settings-card">
+                <div class="server-identity">
+                    <img src="https://cdn.discordapp.com/embed/avatars/0.png" alt="" id="si-icon">
+                    <div class="server-identity-info">
+                        <span class="server-identity-name" id="si-name">My Server</span>
+                        <span class="server-identity-id" id="si-id">ID: &mdash;</span>
+                    </div>
+                </div>
+                <div class="settings-card-body">
+                    <div class="settings-row">
+                        <div>
+                            <div class="settings-label">Member Count</div>
+                        </div>
+                        <div id="si-members" style="font-size:0.85rem; color:var(--text-muted);">&mdash;</div>
+                    </div>
+                    <div class="settings-row">
+                        <div>
+                            <div class="settings-label">Bot joined</div>
+                        </div>
+                        <div id="si-joined" style="font-size:0.85rem; color:var(--text-muted);">&mdash;</div>
+                    </div>
+                </div>
+            </div>
+
+            <p class="section-heading">Bot Settings</p>
+            <div class="settings-card">
+                <div class="settings-card-body">
+                    <div class="settings-row">
+                        <div>
+                            <div class="settings-label">Bot Nickname</div>
+                            <div class="settings-hint">Display name in this server</div>
+                        </div>
+                        <input type="text" class="settings-input" placeholder="Graphite" maxlength="32">
+                    </div>
+                    <div class="settings-row">
+                        <div>
+                            <div class="settings-label">Timezone</div>
+                            <div class="settings-hint">Used for scheduled actions and logs</div>
+                        </div>
+                        <select class="settings-input" id="tz-select"></select>
+                    </div>
+                    <div class="settings-row">
+                        <div>
+                            <div class="settings-label">Manager Role</div>
+                            <div class="settings-hint">Role that can manage Graphite settings</div>
+                        </div>
+                        <input type="text" class="settings-input" placeholder="Role name or ID">
+                    </div>
+                    <div class="settings-row">
+                        <div>
+                            <div class="settings-label">Update Channel</div>
+                            <div class="settings-hint">Where Graphite posts announcements</div>
+                        </div>
+                        <select class="settings-input channel-select">
+                            <option value="">— Select a channel —</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="btn-row">
+                <button class="btn btn-ghost">Reset</button>
+                <button class="btn btn-primary">Save Changes</button>
+            </div>
+
+        </div>
+
+        <footer>
+            <span>&copy; 2026 Graphite Bot</span>
+            <a href="privacy.html">Privacy Policy</a>
+            <a href="terms.html">Terms of Service</a>
+        </footer>
+    </div>
+
+    <script src="server.js"></script>
+    <script>
+        // Populate timezone dropdown
+        const tzSelect = document.getElementById('tz-select');
+        const timezones = [
+            'UTC',
+            'America/New_York','America/Chicago','America/Denver','America/Los_Angeles',
+            'America/Toronto','America/Vancouver','America/Sao_Paulo',
+            'Europe/London','Europe/Paris','Europe/Berlin','Europe/Moscow',
+            'Asia/Tokyo','Asia/Shanghai','Asia/Kolkata','Asia/Dubai',
+            'Australia/Sydney','Pacific/Auckland',
+        ];
+        timezones.forEach(tz => {
+            const opt = document.createElement('option');
+            opt.value = tz;
+            opt.textContent = tz.replace('_', ' ');
+            tzSelect.appendChild(opt);
+        });
+    </script>
+
+    <script src="nav.js"></script>
+</body>
+</html>

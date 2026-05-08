@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Commands &ndash; Graphite</title>
+    <link rel="stylesheet" href="style.css">
+    <script>try{var m=localStorage.getItem('sidebarMode');if(m==='expanded'||m==='collapsed')document.documentElement.classList.add('sidebar-'+m);if(m!=='expanded'&&m!=='collapsed'&&sessionStorage.getItem('sidebarNavHover')){document.documentElement.classList.add('sidebar-nav-open');sessionStorage.removeItem('sidebarNavHover')}}catch(e){}</script>
+    <style>
+        html { scroll-behavior: smooth; }
+
+        .commands-layout {
+            display: grid;
+            grid-template-columns: 170px 1fr;
+            gap: 2.5rem;
+            align-items: start;
+        }
+        @media (max-width: 680px) {
+            .commands-layout { grid-template-columns: 1fr; }
+            .commands-nav { position: static; }
+        }
+
+        .commands-nav {
+            position: sticky;
+            top: calc(var(--topbar-h) + 1.5rem);
+        }
+        .commands-nav-label {
+            font-size: 0.68rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            padding: 0 0.5rem;
+            margin-bottom: 0.4rem;
+        }
+        .commands-nav ul { list-style: none; display: flex; flex-direction: column; gap: 0.1rem; }
+        .commands-nav a {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.83rem;
+            color: var(--text-muted);
+            padding: 0.35rem 0.5rem;
+            border-radius: 6px;
+            transition: color var(--transition), background var(--transition);
+        }
+        .commands-nav a:hover { color: var(--text); background: var(--surface); text-decoration: none; }
+        .commands-nav a.active { color: var(--text); background: var(--surface); }
+        .nav-premium { font-size: 0.65rem; padding: 0.1rem 0.35rem; border-radius: 3px; background: rgba(255,185,0,0.12); color: #c9982a; border: 1px solid rgba(255,185,0,0.25); flex-shrink: 0; }
+
+        /* ── Sections ─────────────────────────────────────────────────── */
+        .cmd-section { margin-bottom: 3rem; scroll-margin-top: calc(var(--topbar-h) + 1.5rem); }
+        .cmd-section > h2 {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        /* ── Module sub-group ─────────────────────────────────────────── */
+        .cmd-module-group { margin-bottom: 1.5rem; }
+        .cmd-module-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-bottom: 0.4rem;
+            padding: 0 0.15rem;
+        }
+        .cmd-module-configure {
+            font-size: 0.78rem;
+            font-weight: 500;
+            text-transform: none;
+            letter-spacing: 0;
+            color: var(--text-muted);
+            transition: color var(--transition);
+        }
+        .cmd-module-configure:hover { color: var(--accent); text-decoration: none; }
+
+        /* disabled module — gray out table and block interaction */
+        .cmd-module-group.module-disabled .cmd-table { opacity: 0.4; pointer-events: none; }
+        .cmd-module-group.module-disabled .cmd-module-configure { opacity: 0.4; pointer-events: none; }
+
+        /* ── Table ────────────────────────────────────────────────────── */
+        .cmd-table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; font-size: 0.875rem; table-layout: fixed; }
+        .cmd-table thead { background: var(--surface-raised); }
+        .cmd-table th { text-align: left; padding: 0.65rem 1rem; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); border-bottom: 1px solid var(--border); }
+        .cmd-table td { padding: 0.6rem 1rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        .cmd-table tr:last-child td { border-bottom: none; }
+        .cmd-table tr:hover td { background: var(--surface-raised); }
+        .cmd-table th:first-child, .cmd-table td:first-child { width: 210px; }
+        .cmd-table th.th-toggle, .cmd-table td.td-toggle { width: 70px; text-align: center; padding-left: 0.5rem; padding-right: 0.5rem; }
+        .td-toggle .toggle-switch { display: inline-flex; }
+
+        .cmd-name { font-family: "Consolas", "SF Mono", monospace; font-size: 0.85rem; color: var(--accent); }
+        .cmd-sep { color: var(--text-muted); font-weight: 400; }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-mark">G</div>
+            <span class="logo-text">Graphite</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="index.html" class="nav-item">
+                <span class="nav-icon"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1L1 7h2v7h4v-4h2v4h4V7h2L8 1z"/></svg></span>
+                <span class="nav-label">Home</span>
+            </a>
+            <a href="commands.html" class="nav-item">
+                <span class="nav-icon"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="3" width="14" height="2" rx="1"/><rect x="1" y="7" width="14" height="2" rx="1"/><rect x="1" y="11" width="14" height="2" rx="1"/></svg></span>
+                <span class="nav-label">Commands</span>
+            </a>
+            <a href="support.html" class="nav-item">
+                <span class="nav-icon"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 2h12a1 1 0 011 1v8a1 1 0 01-1 1H5l-3 2V3a1 1 0 011-1z"/></svg></span>
+                <span class="nav-label">Support</span>
+            </a>
+            <div class="sidebar-divider"></div>
+            <a href="dashboard.html" class="nav-item active">
+                <span class="nav-icon"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg></span>
+                <span class="nav-label">Dashboard</span>
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <button class="mode-trigger" title="Sidebar layout">
+                <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="2" width="3" height="12" rx="1"/><rect x="6" y="2" width="9" height="12" rx="1"/></svg>
+            </button>
+        </div>
+    </aside>
+
+    <div class="app-layout">
+        <div class="topbar">
+            <a href="index.html">Home</a>
+            <span class="sep">/</span>
+            <a href="dashboard.html">Server Selection</a>
+            <span class="sep">/</span>
+            <a href="server-overview.html" id="bc-server">My Server</a>
+            <span class="sep">/</span>
+            <span class="current">Commands</span>
+        </div>
+
+        <script>try{var _gi=new URLSearchParams(location.search).get('guild');if(_gi){var _gc=localStorage.getItem('guild_'+_gi);if(_gc)document.getElementById('bc-server').textContent=JSON.parse(_gc).name}}catch(e){}</script>
+        <div class="server-subnav">
+            <a href="server-overview.html" class="subnav-link" data-page="server-overview">Server</a>
+            <a href="modules.html" class="subnav-link" data-page="modules">Modules</a>
+            <a href="server-commands.html" class="subnav-link active" data-page="server-commands">Commands</a>
+            <a href="server-logs.html" class="subnav-link" data-page="server-logs">Logs</a>
+        </div>
+
+        <div class="page">
+
+            <div class="server-bar">
+                <img src="https://cdn.discordapp.com/embed/avatars/0.png" alt="Server Icon" id="server-icon">
+                <span class="server-name" id="server-name">My Server</span>
+                <a href="dashboard.html" class="switch-link">Switch Server</a>
+            </div>
+
+            <div class="commands-layout">
+
+                <nav class="commands-nav">
+                    <p class="commands-nav-label">Categories</p>
+                    <ul>
+                        <li><a href="#mod-safety">Moderation &amp; Safety</a></li>
+                        <li><a href="#logging">Logging</a></li>
+                        <li><a href="#community">Community</a></li>
+                        <li><a href="#fun">Fun &amp; Engagement</a></li>
+                        <li><a href="#levels">Levels</a></li>
+                        <li><a href="#premium">Premium <span class="nav-premium">Premium</span></a></li>
+                        <li><a href="#roles">Roles</a></li>
+                        <li><a href="#utility">Utility</a></li>
+                        <li><a href="#info">Info</a></li>
+                    </ul>
+                </nav>
+
+                <div class="commands-content">
+
+                    <!-- ── Moderation & Safety ────────────────────────────── -->
+                    <div class="cmd-section" id="mod-safety">
+                        <h2>Moderation &amp; Safety</h2>
+
+                        <div class="cmd-module-group" data-module="moderation">
+                            <div class="cmd-module-header">
+                                <span>Moderation</span>
+                                <a class="cmd-module-configure" data-open="moderation" href="#">Configure &rarr;</a>
+                            </div>
+                            <table class="cmd-table">
+                                <thead><tr><th>Command</th><th>Description</th><th class="th-toggle">Enabled</th></tr></thead>
+                                <tbody>
+                                    <tr><td><span class="cmd-name">/warn</span></td><td>Warn a user under a category with automatic escalation</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/mute</span></td><td>Timeout a user for a specified duration</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/unmute</span></td><td>Remove a timeout from a user early</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/kick</span></td><td>Kick a user from the server</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/ban</span></td><td>Permanently ban a user from the server</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/tempban</span></td><td>Temporarily ban a user for a set duration</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/unban</span></td><td>Unban a previously banned user</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/softban</span></td><td>Ban then immediately unban to delete recent messages</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/case</span></td><td>Look up a moderation case by ID</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/case edit</span></td><td>Edit the reason on an existing case</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/case delete</span></td><td>Delete a case from the record</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/history</span></td><td>View all infractions for a user</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/history clear</span></td><td>Wipe all cases for a user</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/note</span></td><td>Add a private moderator note to a user's record</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="cmd-module-group" data-module="mop">
+                            <div class="cmd-module-header">
+                                <span>Mop Tool</span>
+                                <a class="cmd-module-configure" data-open="mop" href="#">Configure &rarr;</a>
+                            </div>
+                            <table class="cmd-table">
+                                <thead><tr><th>Command</th><th>Description</th><th class="th-toggle">Enabled</th></tr></thead>
+                                <tbody>
+                                    <tr><td><span class="cmd-name">/mop</span></td><td>Bulk delete messages in a channel</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="cmd-module-group" data-module="slowmode">
+                            <div class="cmd-module-header">
+                                <span>Slowmode Control</span>
+                                <a class="cmd-module-configure" data-open="slowmode" href="#">Configure &rarr;</a>
+                            </div>
+                            <table class="cmd-table">
+                                <thead><tr><th>Command</th><th>Description</th><th class="th-toggle">Enabled</th></tr></thead>
+                                <tbody>
+                                    <tr><td><span class="cmd-name">/slowmode</span></td><td>Set a slowmode delay on the current channel</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="cmd-module-group" data-module="channellock">
+                            <div class="cmd-module-header">
+                                <span>Channel Lock</span>
+                                <a class="cmd-module-configure" data-open="channellock" href="#">Configure &rarr;</a>
+                            </div>
+                            <table class="cmd-table">
+                                <thead><tr><th>Command</th><th>Description</th><th class="th-toggle">Enabled</th></tr></thead>
+                                <tbody>
+                                    <tr><td><span class="cmd-name">/lock</span></td><td>Prevent everyone from sending messages in a channel</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/unlock</span></td><td>Restore send permissions to a locked channel</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="cmd-module-group" data-module="autodehoist">
+                            <div class="cmd-module-header">
+                                <span>Auto-dehoist</span>
+                                <a class="cmd-module-configure" data-open="autodehoist" href="#">Configure &rarr;</a>
+                            </div>
+                            <table class="cmd-table">
+                                <thead><tr><th>Command</th><th>Description</th><th class="th-toggle">Enabled</th></tr></thead>
+                                <tbody>
+                                    <tr><td><span class="cmd-name">/dehoist</span></td><td>Manually trigger a dehoist pass on all members</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="cmd-module-group" data-module="altdetection">
+                            <div class="cmd-module-header">
+                                <span>Alt Detection</span>
+                                <a class="cmd-module-configure" data-open="altdetection" href="#">Configure &rarr;</a>
+                            </div>
+                            <table class="cmd-table">
+                                <thead><tr><th>Command</th><th>Description</th><th class="th-toggle">Enabled</th></tr></thead>
+                                <tbody>
+                                    <tr><td><span class="cmd-name">/altdetection enable</span></td><td>Enable alt account detection for this server</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/altdetection disable</span></td><td>Disable alt account detection</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/altdetection threshold</span></td><td>Set the minimum account age allowed to join</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="cmd-module-group" data-module="raidmode">
+                            <div class="cmd-module-header">
+                                <span>Raid Mode</span>
+                                <a class="cmd-module-configure" data-open="raidmode" href="#">Configure &rarr;</a>
+                            </div>
+                            <table class="cmd-table">
+                                <thead><tr><th>Command</th><th>Description</th><th class="th-toggle">Enabled</th></tr></thead>
+                                <tbody>
+                                    <tr><td><span class="cmd-name">/raidmode enable</span></td><td>Manually enable raid mode lockdown</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/raidmode disable</span></td><td>Disable raid mode and restore normal permissions</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/raidmode status</span></td><td>Check whether raid mode is currently active</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="cmd-module-group" data-module="automod">
+                            <div class="cmd-module-header">
+                                <span>Automod</span>
+                                <a class="cmd-module-configure" data-open="automod" href="#">Configure &rarr;</a>
+                            </div>
+                            <table class="cmd-table">
+                                <thead><tr><th>Command</th><th>Description</th><th class="th-toggle">Enabled</th></tr></thead>
+                                <tbody>
+                                    <tr><td><span class="cmd-name">/automod enable</span></td><td>Enable the automod module for this server</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/automod disable</span></td><td>Disable the automod module</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/filter add</span></td><td>Add a word or phrase to the banned word filter</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/filter remove</span></td><td>Remove a word or phrase from the filter</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/filter list</span></td><td>List all currently filtered words</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/filter clear</span></td><td>Clear the entire word filter</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/antispam threshold</span></td><td>Set how many messages per 5 seconds triggers spam detection</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/antispam action</span></td><td>Set what happens when spam is detected</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- ── Logging ────────────────────────────────────────── -->
+                    <div class="cmd-section" id="logging">
+                        <h2>Logging</h2>
+
+                        <div class="cmd-module-group" data-module="modlogs">
+                            <div class="cmd-module-header">
+                                <span>Mod Logs</span>
+                                <a class="cmd-module-configure" data-open="modlogs" href="#">Configure &rarr;</a>
+                            </div>
+                            <table class="cmd-table">
+                                <thead><tr><th>Command</th><th>Description</th><th class="th-toggle">Enabled</th></tr></thead>
+                                <tbody>
+                                    <tr><td><span class="cmd-name">/modlog channel</span></td><td>Set the channel for moderation action logs</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/modlog enable</span></td><td>Enable mod logging for this server</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/modlog disable</span></td><td>Disable mod logging</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="cmd-module-group" data-module="voicelogs">
+                            <div class="cmd-module-header">
+                                <span>Voice Logs</span>
+                                <a class="cmd-module-configure" data-open="voicelogs" href="#">Configure &rarr;</a>
+                            </div>
+                            <table class="cmd-table">
+                                <thead><tr><th>Command</th><th>Description</th><th class="th-toggle">Enabled</th></tr></thead>
+                                <tbody>
+                                    <tr><td><span class="cmd-name">/voicelog channel</span></td><td>Set the channel for voice activity logs</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/voicelog enable</span></td><td>Enable voice logging</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/voicelog disable</span></td><td>Disable voice logging</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="cmd-module-group" data-module="rolelogs">
+                            <div class="cmd-module-header">
+                                <span>Role &amp; Nickname Logs</span>
+                                <a class="cmd-module-configure" data-open="rolelogs" href="#">Configure &rarr;</a>
+                            </div>
+                            <table class="cmd-table">
+                                <thead><tr><th>Command</th><th>Description</th><th class="th-toggle">Enabled</th></tr></thead>
+                                <tbody>
+                                    <tr><td><span class="cmd-name">/rolelog channel</span></td><td>Set the channel for role and nickname change logs</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/rolelog enable</span></td><td>Enable role and nickname logging</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/rolelog disable</span></td><td>Disable role and nickname logging</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="cmd-module-group" data-module="serverlogs">
+                            <div class="cmd-module-header">
+                                <span>Server Logs</span>
+                                <a class="cmd-module-configure" data-open="serverlogs" href="#">Configure &rarr;</a>
+                            </div>
+                            <table class="cmd-table">
+                                <thead><tr><th>Command</th><th>Description</th><th class="th-toggle">Enabled</th></tr></thead>
+                                <tbody>
+                                    <tr><td><span class="cmd-name">/serverlog channel</span></td><td>Set the channel for server setting change logs</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/serverlog enable</span></td><td>Enable server change logging</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="cmd-module-group" data-module="invitetracking">
+                            <div class="cmd-module-header">
+                                <span>Invite Tracking</span>
+                                <a class="cmd-module-configure" data-open="invitetracking" href="#">Configure &rarr;</a>
+                            </div>
+                            <table class="cmd-table">
+                                <thead><tr><th>Command</th><th>Description</th><th class="th-toggle">Enabled</th></tr></thead>
+                                <tbody>
+                                    <tr><td><span class="cmd-name">/invites</span></td><td>View your invite usage count and who you've invited</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/invites top</span></td><td>Show the server invite leaderboard</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/invites reset</span></td><td>Reset a user's invite count</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- ── Community ──────────────────────────────────────── -->
+                    <div class="cmd-section" id="community">
+                        <h2>Community</h2>
+
+                        <div class="cmd-module-group" data-module="welcome">
+                            <div class="cmd-module-header">
+                                <span>Welcome</span>
+                                <a class="cmd-module-configure" data-open="welcome" href="#">Configure &rarr;</a>
+                            </div>
+                            <table class="cmd-table">
+                                <thead><tr><th>Command</th><th>Description</th><th class="th-toggle">Enabled</th></tr></thead>
+                                <tbody>
+                                    <tr><td><span class="cmd-name">/welcome channel</span></td><td>Set the channel to post welcome messages in</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/welcome message</span></td><td>Set the welcome message text</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/welcome dm</span></td><td>Toggle sending the welcome as a DM</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/welcome test</span></td><td>Preview the welcome message as if you just joined</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/leave channel</span></td><td>Set the channel for leave notifications</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/leave message</span></td><td>Set the leave message text</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/autorole set</span></td><td>Assign a role automatically when a new member joins</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/autorole remove</span></td><td>Remove the auto-assigned join role</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="cmd-module-group" data-module="polls">
+                            <div class="cmd-module-header">
+                                <span>Polls</span>
+                                <a class="cmd-module-configure" data-open="polls" href="#">Configure &rarr;</a>
+                            </div>
+                            <table class="cmd-table">
+                                <thead><tr><th>Command</th><th>Description</th><th class="th-toggle">Enabled</th></tr></thead>
+                                <tbody>
+                                    <tr><td><span class="cmd-name">/poll create</span></td><td>Create a timed poll with up to 10 options</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/poll end</span></td><td>End a poll early and display results</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/poll list</span></td><td>List all active polls in this server</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="cmd-module-group" data-module="reminders">
+                            <div class="cmd-module-header">
+                                <span>Reminders</span>
+                                <a class="cmd-module-configure" data-open="reminders" href="#">Configure &rarr;</a>
+                            </div>
+                            <table class="cmd-table">
+                                <thead><tr><th>Command</th><th>Description</th><th class="th-toggle">Enabled</th></tr></thead>
+                                <tbody>
+                                    <tr><td><span class="cmd-name">/remind</span></td><td>Set a reminder for yourself or a channel</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/reminders list</span></td><td>View your pending reminders</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/reminders delete</span></td><td>Cancel a pending reminder</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="cmd-module-group" data-module="starboard">
+                            <div class="cmd-module-header">
+                                <span>Starboard</span>
+                                <a class="cmd-module-configure" data-open="starboard" href="#">Configure &rarr;</a>
+                            </div>
+                            <table class="cmd-table">
+                                <thead><tr><th>Command</th><th>Description</th><th class="th-toggle">Enabled</th></tr></thead>
+                                <tbody>
+                                    <tr><td><span class="cmd-name">/starboard channel</span></td><td>Set the channel to post starred messages in</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/starboard threshold</span></td><td>Set how many stars are needed to post</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/starboard ignore</span></td><td>Exclude a channel from the starboard</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="cmd-module-group" data-module="tickets">
+                            <div class="cmd-module-header">
+                                <span>Ticket System</span>
+                                <a class="cmd-module-configure" data-open="tickets" href="#">Configure &rarr;</a>
+                            </div>
+                            <table class="cmd-table">
+                                <thead><tr><th>Command</th><th>Description</th><th class="th-toggle">Enabled</th></tr></thead>
+                                <tbody>
+                                    <tr><td><span class="cmd-name">/ticket open</span></td><td>Open a new support ticket</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/ticket close</span></td><td>Close and archive the current ticket</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/ticket add</span></td><td>Add a user to the current ticket channel</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/ticket remove</span></td><td>Remove a user from the current ticket channel</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/ticket transcript</span></td><td>Generate a transcript of the current ticket</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="cmd-module-group" data-module="serverstats">
+                            <div class="cmd-module-header">
+                                <span>Server Stats</span>
+                                <a class="cmd-module-configure" data-open="serverstats" href="#">Configure &rarr;</a>
+                            </div>
+                            <table class="cmd-table">
+                                <thead><tr><th>Command</th><th>Description</th><th class="th-toggle">Enabled</th></tr></thead>
+                                <tbody>
+                                    <tr><td><span class="cmd-name">/stats setup</span></td><td>Configure live server stat voice channels</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="cmd-module-group" data-module="rolemenus">
+                            <div class="cmd-module-header">
+                                <span>Role Menus</span>
+                                <a class="cmd-module-configure" data-open="rolemenus" href="#">Configure &rarr;</a>
+                            </div>
+                            <table class="cmd-table">
+                                <thead><tr><th>Command</th><th>Description</th><th class="th-toggle">Enabled</th></tr></thead>
+                                <tbody>
+                                    <tr><td><span class="cmd-name">/rolemenu create</span></td><td>Create a button-based role selection menu</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/rolemenu delete</span></td><td>Delete an existing role menu</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/rolemenu post</span></td><td>Post a role menu to a channel</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- ── Fun & Engagement ───────────────────────────────── -->
+                    <div class="cmd-section" id="fun">
+                        <h2>Fun &amp; Engagement</h2>
+
+                        <div class="cmd-module-group" data-module="trivia">
+                            <div class="cmd-module-header">
+                                <span>Trivia &amp; Minigames</span>
+                                <a class="cmd-module-configure" data-open="trivia" href="#">Configure &rarr;</a>
+                            </div>
+                            <table class="cmd-table">
+                                <thead><tr><th>Command</th><th>Description</th><th class="th-toggle">Enabled</th></tr></thead>
+                                <tbody>
+                                    <tr><td><span class="cmd-name">/trivia start</span></td><td>Start a trivia game in the current channel</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/trivia stop</span></td><td>End an in-progress trivia game</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/trivia leaderboard</span></td><td>Show the top trivia scorers in this server</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="cmd-module-group" data-module="economy">
+                            <div class="cmd-module-header">
+                                <span>Economy</span>
+                                <a class="cmd-module-configure" data-open="economy" href="#">Configure &rarr;</a>
+                            </div>
+                            <table class="cmd-table">
+                                <thead><tr><th>Command</th><th>Description</th><th class="th-toggle">Enabled</th></tr></thead>
+                                <tbody>
+                                    <tr><td><span class="cmd-name">/balance</span></td><td>Check your or another user's currency balance</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/daily</span></td><td>Claim your daily currency reward</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/pay</span></td><td>Transfer currency to another member</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/shop</span></td><td>Browse the server shop</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/buy</span></td><td>Purchase an item from the shop</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/eco leaderboard</span></td><td>Show the richest members in the server</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="cmd-module-group" data-module="customcommands">
+                            <div class="cmd-module-header">
+                                <span>Custom Commands</span>
+                                <a class="cmd-module-configure" data-open="customcommands" href="#">Configure &rarr;</a>
+                            </div>
+                            <table class="cmd-table">
+                                <thead><tr><th>Command</th><th>Description</th><th class="th-toggle">Enabled</th></tr></thead>
+                                <tbody>
+                                    <tr><td><span class="cmd-name">/cmd add</span></td><td>Create a custom slash command with a set response</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/cmd remove</span></td><td>Delete a custom command</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/cmd list</span></td><td>List all custom commands for this server</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="cmd-module-group" data-module="birthdays">
+                            <div class="cmd-module-header">
+                                <span>Birthdays</span>
+                                <a class="cmd-module-configure" data-open="birthdays" href="#">Configure &rarr;</a>
+                            </div>
+                            <table class="cmd-table">
+                                <thead><tr><th>Command</th><th>Description</th><th class="th-toggle">Enabled</th></tr></thead>
+                                <tbody>
+                                    <tr><td><span class="cmd-name">/birthday set</span></td><td>Set your birthday (month and day)</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/birthday view</span></td><td>View your or another user's birthday</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/birthday remove</span></td><td>Remove your birthday from the server</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="cmd-module-group" data-module="confessions">
+                            <div class="cmd-module-header">
+                                <span>Confessions</span>
+                                <a class="cmd-module-configure" data-open="confessions" href="#">Configure &rarr;</a>
+                            </div>
+                            <table class="cmd-table">
+                                <thead><tr><th>Command</th><th>Description</th><th class="th-toggle">Enabled</th></tr></thead>
+                                <tbody>
+                                    <tr><td><span class="cmd-name">/confess</span></td><td>Submit an anonymous confession to the confessions channel</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- ── Levels ─────────────────────────────────────────── -->
+                    <div class="cmd-section" id="levels">
+                        <h2>Levels</h2>
+                        <div class="cmd-module-group" data-module="levels">
+                            <div class="cmd-module-header">
+                                <span>Levels</span>
+                                <a class="cmd-module-configure" data-open="levels" href="#">Configure &rarr;</a>
+                            </div>
+                            <table class="cmd-table">
+                                <thead><tr><th>Command</th><th>Description</th><th class="th-toggle">Enabled</th></tr></thead>
+                                <tbody>
+                                    <tr><td><span class="cmd-name">/rank</span></td><td>View your current level and XP progress</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/leaderboard</span></td><td>Show the top members by XP in this server</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/xp give</span></td><td>Manually grant XP to a user</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/xp remove</span></td><td>Remove XP from a user</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/xp reset</span></td><td>Reset a user's XP and level to zero</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/xp multiplier</span></td><td>Set a global XP multiplier for the server</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/xp blockchannel</span></td><td>Prevent XP from being earned in a specific channel</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/levelrole add</span></td><td>Assign a role to be given when a member reaches a level</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/levelrole remove</span></td><td>Remove a level-role reward</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/levelrole list</span></td><td>List all configured level-role rewards</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- ── Premium ────────────────────────────────────────── -->
+                    <div class="cmd-section" id="premium">
+                        <h2>Premium</h2>
+
+                        <div class="cmd-module-group" data-module="giveaways">
+                            <div class="cmd-module-header">
+                                <span>Giveaways</span>
+                                <a class="cmd-module-configure" data-open="giveaways" href="#">Configure &rarr;</a>
+                            </div>
+                            <table class="cmd-table">
+                                <thead><tr><th>Command</th><th>Description</th><th class="th-toggle">Enabled</th></tr></thead>
+                                <tbody>
+                                    <tr><td><span class="cmd-name">/giveaway start</span></td><td>Start a new giveaway in the current channel</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/giveaway end</span></td><td>End a giveaway early and pick a winner</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/giveaway reroll</span></td><td>Reroll the winner of a completed giveaway</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/giveaway cancel</span></td><td>Cancel a giveaway without picking a winner</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/giveaway list</span></td><td>List all active giveaways in this server</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/giveaway edit</span></td><td>Edit the prize, duration, or winner count</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="cmd-module-group" data-module="reactionroles">
+                            <div class="cmd-module-header">
+                                <span>Reaction Roles</span>
+                                <a class="cmd-module-configure" data-open="reactionroles" href="#">Configure &rarr;</a>
+                            </div>
+                            <table class="cmd-table">
+                                <thead><tr><th>Command</th><th>Description</th><th class="th-toggle">Enabled</th></tr></thead>
+                                <tbody>
+                                    <tr><td><span class="cmd-name">/reactionrole create</span></td><td>Create a new reaction role panel on a message</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/reactionrole delete</span></td><td>Remove a reaction role panel from a message</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/reactionrole list</span></td><td>List all active reaction role panels in the server</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="cmd-module-group" data-module="music">
+                            <div class="cmd-module-header">
+                                <span>Music &amp; Voice</span>
+                                <a class="cmd-module-configure" data-open="music" href="#">Configure &rarr;</a>
+                            </div>
+                            <table class="cmd-table">
+                                <thead><tr><th>Command</th><th>Description</th><th class="th-toggle">Enabled</th></tr></thead>
+                                <tbody>
+                                    <tr><td><span class="cmd-name">/play</span></td><td>Play a song or playlist from a URL or search query</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/pause</span></td><td>Pause the current track</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/resume</span></td><td>Resume a paused track</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/skip</span></td><td>Skip the current track (or vote to skip)</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/stop</span></td><td>Stop playback and clear the queue</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/queue</span></td><td>View the current song queue</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/nowplaying</span></td><td>Show info about the currently playing track</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/volume</span></td><td>Set the playback volume (1–100)</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/shuffle</span></td><td>Shuffle the current queue</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/move</span></td><td>Move a track to a different position in the queue</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/remove</span></td><td>Remove a specific track from the queue</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="cmd-module-group" data-module="aimoderation">
+                            <div class="cmd-module-header">
+                                <span>AI Moderation</span>
+                                <a class="cmd-module-configure" data-open="aimoderation" href="#">Configure &rarr;</a>
+                            </div>
+                            <table class="cmd-table">
+                                <thead><tr><th>Command</th><th>Description</th><th class="th-toggle">Enabled</th></tr></thead>
+                                <tbody>
+                                    <tr><td><span class="cmd-name">/aimod enable</span></td><td>Enable AI-powered message moderation</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/aimod disable</span></td><td>Disable AI moderation</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/aimod sensitivity</span></td><td>Set the detection sensitivity level</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/aimod status</span></td><td>Show current AI moderation settings and recent actions</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="cmd-module-group" data-module="analytics">
+                            <div class="cmd-module-header">
+                                <span>Analytics</span>
+                                <a class="cmd-module-configure" data-open="analytics" href="#">Configure &rarr;</a>
+                            </div>
+                            <table class="cmd-table">
+                                <thead><tr><th>Command</th><th>Description</th><th class="th-toggle">Enabled</th></tr></thead>
+                                <tbody>
+                                    <tr><td><span class="cmd-name">/analytics report</span></td><td>Generate and post an activity report now</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/analytics stats</span></td><td>Show a quick summary of recent server activity</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="cmd-module-group" data-module="crosspost">
+                            <div class="cmd-module-header">
+                                <span>Crosspost</span>
+                                <a class="cmd-module-configure" data-open="crosspost" href="#">Configure &rarr;</a>
+                            </div>
+                            <table class="cmd-table">
+                                <thead><tr><th>Command</th><th>Description</th><th class="th-toggle">Enabled</th></tr></thead>
+                                <tbody>
+                                    <tr><td><span class="cmd-name">/crosspost add</span></td><td>Add a target server/channel for crossposting</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/crosspost remove</span></td><td>Remove a crosspost target</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/crosspost list</span></td><td>List all active crosspost targets for a channel</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="cmd-module-group" data-module="custombrand">
+                            <div class="cmd-module-header">
+                                <span>Custom Branding</span>
+                                <a class="cmd-module-configure" data-open="custombrand" href="#">Configure &rarr;</a>
+                            </div>
+                            <table class="cmd-table">
+                                <thead><tr><th>Command</th><th>Description</th><th class="th-toggle">Enabled</th></tr></thead>
+                                <tbody>
+                                    <tr><td><span class="cmd-name">/brand name</span></td><td>Set the bot's nickname in this server</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/brand avatar</span></td><td>Set a custom avatar URL for the bot in this server</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                    <tr><td><span class="cmd-name">/brand status</span></td><td>Set a custom status message and type</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- ── Roles (always available) ───────────────────────── -->
+                    <div class="cmd-section" id="roles">
+                        <h2>Roles</h2>
+                        <table class="cmd-table">
+                            <thead><tr><th>Command</th><th>Description</th><th class="th-toggle">Enabled</th></tr></thead>
+                            <tbody>
+                                <tr><td><span class="cmd-name">/role add</span></td><td>Add a role to a user</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                <tr><td><span class="cmd-name">/role remove</span></td><td>Remove a role from a user</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                <tr><td><span class="cmd-name">/role info</span></td><td>Show info about a role (members, permissions, color)</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- ── Utility (always available) ─────────────────────── -->
+                    <div class="cmd-section" id="utility">
+                        <h2>Utility</h2>
+                        <table class="cmd-table">
+                            <thead><tr><th>Command</th><th>Description</th><th class="th-toggle">Enabled</th></tr></thead>
+                            <tbody>
+                                <tr><td><span class="cmd-name">/ping</span></td><td>Check the bot's current latency</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                <tr><td><span class="cmd-name">/invite</span></td><td>Get the invite link to add Graphite to another server</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                <tr><td><span class="cmd-name">/afk</span></td><td>Set an AFK status shown when someone mentions you</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                <tr><td><span class="cmd-name">/suggest</span></td><td>Submit a suggestion to the server staff</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                <tr><td><span class="cmd-name">/report</span></td><td>Report a user to the moderation team</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                <tr><td><span class="cmd-name">/setup</span></td><td>Run the guided setup wizard for Graphite</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                <tr><td><span class="cmd-name">/settings</span></td><td>View and edit all current bot settings</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                <tr><td><span class="cmd-name">/ignore</span></td><td>Prevent Graphite from responding in a channel</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                <tr><td><span class="cmd-name">/unignore</span></td><td>Re-enable Graphite in a previously ignored channel</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- ── Info (always available) ────────────────────────── -->
+                    <div class="cmd-section" id="info">
+                        <h2>Info</h2>
+                        <table class="cmd-table">
+                            <thead><tr><th>Command</th><th>Description</th><th class="th-toggle">Enabled</th></tr></thead>
+                            <tbody>
+                                <tr><td><span class="cmd-name">/userinfo</span></td><td>Show detailed info about a user (joined, roles, cases)</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                <tr><td><span class="cmd-name">/serverinfo</span></td><td>Display stats and details about the current server</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                <tr><td><span class="cmd-name">/channelinfo</span></td><td>Show details about a channel</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                <tr><td><span class="cmd-name">/roleinfo</span></td><td>Display info about a specific role</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                <tr><td><span class="cmd-name">/avatar</span></td><td>Fetch a user's full-size avatar</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                <tr><td><span class="cmd-name">/banner</span></td><td>Fetch a user's profile banner</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                                <tr><td><span class="cmd-name">/botinfo</span></td><td>Show Graphite's version, uptime, and server count</td><td class="td-toggle"><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></label></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <span>&copy; 2026 Graphite Bot</span>
+            <a href="privacy.html">Privacy Policy</a>
+            <a href="terms.html">Terms of Service</a>
+        </footer>
+    </div>
+
+    <script>
+        // ── Sticky nav highlight ──────────────────────────────────────────
+        const sections = document.querySelectorAll('.cmd-section');
+        const navLinks = document.querySelectorAll('.commands-nav a');
+
+        function setActive(id) {
+            navLinks.forEach(a => a.classList.remove('active'));
+            const link = document.querySelector(`.commands-nav a[href="#${id}"]`);
+            if (link) link.classList.add('active');
+        }
+
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) setActive(entry.target.id);
+            });
+        }, { rootMargin: '-20% 0px -70% 0px' });
+        sections.forEach(s => observer.observe(s));
+
+        window.addEventListener('scroll', () => {
+            if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 10) {
+                setActive(sections[sections.length - 1].id);
+            }
+        }, { passive: true });
+    </script>
+
+    <script src="server.js"></script>
+    <script src="nav.js"></script>
+    <script>
+        // ── Fill Configure → links with guild param ───────────────────────
+        document.querySelectorAll('.cmd-module-configure').forEach(a => {
+            const openId = a.dataset.open;
+            const gp = SERVER_GUILD_ID ? '?guild=' + SERVER_GUILD_ID + '&open=' + openId : '?open=' + openId;
+            a.href = 'modules.html' + gp;
+        });
+
+        // ── Apply disabled state from localStorage ────────────────────────
+        document.querySelectorAll('.cmd-module-group[data-module]').forEach(group => {
+            const state = localStorage.getItem('graphite_module_' + group.dataset.module);
+            if (state === 'disabled') group.classList.add('module-disabled');
+        });
+    </script>
+</body>
+</html>

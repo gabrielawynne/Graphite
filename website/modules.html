@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modules &ndash; Graphite</title>
+    <link rel="stylesheet" href="style.css">
+    <script>try{var m=localStorage.getItem('sidebarMode');if(m==='expanded'||m==='collapsed')document.documentElement.classList.add('sidebar-'+m);if(m!=='expanded'&&m!=='collapsed'&&sessionStorage.getItem('sidebarNavHover')){document.documentElement.classList.add('sidebar-nav-open');sessionStorage.removeItem('sidebarNavHover')}}catch(e){}</script>
+    <style>
+        /* ── Modal ───────────────────────────────────────────────────────── */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.55);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-backdrop.open { display: flex; }
+
+        .modal-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            width: min(540px, 92vw);
+            max-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            animation: modal-in 0.15s ease;
+        }
+        @keyframes modal-in {
+            from { opacity: 0; transform: scale(0.96) translateY(6px); }
+            to   { opacity: 1; transform: scale(1)    translateY(0);   }
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+        .modal-title { font-size: 1rem; font-weight: 700; }
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 1.1rem;
+            line-height: 1;
+            padding: 0.25rem 0.4rem;
+            border-radius: 4px;
+            transition: color var(--transition), background var(--transition);
+        }
+        .modal-close:hover { color: var(--text); background: var(--surface-raised); }
+
+        .modal-body {
+            padding: 1.25rem;
+            overflow-y: auto;
+        }
+
+        .modal-body label {
+            display: block;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+            margin-top: 0.75rem;
+        }
+        .modal-body label:first-child { margin-top: 0; }
+        .modal-body input[type="text"],
+        .modal-body input[type="number"],
+        .modal-body textarea,
+        .modal-body select {
+            width: 100%;
+            background: var(--surface-raised);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text);
+            padding: 0.45rem 0.65rem;
+            font-size: 0.85rem;
+            box-sizing: border-box;
+        }
+        .modal-body input:focus,
+        .modal-body textarea:focus,
+        .modal-body select:focus { border-color: var(--accent); outline: none; }
+        .modal-body textarea { resize: vertical; min-height: 80px; }
+        .modal-body small { font-size: 0.75rem; color: var(--text-muted); display: block; margin-top: 0.25rem; }
+        .modal-body fieldset { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.75rem; margin-top: 0.5rem; }
+        .modal-body legend { font-size: 0.78rem; color: var(--text-muted); padding: 0 0.4rem; }
+        .modal-body .checkbox-row { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; margin: 0.4rem 0; }
+        .modal-body .checkbox-row input[type="checkbox"] { width: auto; accent-color: var(--accent); }
+        .modal-body table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 0.83rem; }
+        .modal-body th { text-align: left; color: var(--text-muted); font-weight: 500; padding: 0.3rem 0.5rem; border-bottom: 1px solid var(--border); }
+        .modal-body td { padding: 0.4rem 0.5rem; }
+        .modal-body td input, .modal-body td select { padding: 0.3rem 0.5rem; }
+        .modal-footer {
+            padding: 1rem 1.25rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            flex-shrink: 0;
+        }
+
+        /* ── Disabled module: block configure ────────────────────────────── */
+        .module-card.disabled .card-body { pointer-events: none; }
+        .module-card.disabled .card-expand-hint { visibility: hidden; }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-mark">G</div>
+            <span class="logo-text">Graphite</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="index.html" class="nav-item">
+                <span class="nav-icon"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1L1 7h2v7h4v-4h2v4h4V7h2L8 1z"/></svg></span>
+                <span class="nav-label">Home</span>
+            </a>
+            <a href="commands.html" class="nav-item">
+                <span class="nav-icon"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="3" width="14" height="2" rx="1"/><rect x="1" y="7" width="14" height="2" rx="1"/><rect x="1" y="11" width="14" height="2" rx="1"/></svg></span>
+                <span class="nav-label">Commands</span>
+            </a>
+            <a href="support.html" class="nav-item">
+                <span class="nav-icon"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 2h12a1 1 0 011 1v8a1 1 0 01-1 1H5l-3 2V3a1 1 0 011-1z"/></svg></span>
+                <span class="nav-label">Support</span>
+            </a>
+            <div class="sidebar-divider"></div>
+            <a href="dashboard.html" class="nav-item active">
+                <span class="nav-icon"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg></span>
+                <span class="nav-label">Dashboard</span>
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <button class="mode-trigger" title="Sidebar layout">
+                <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="2" width="3" height="12" rx="1"/><rect x="6" y="2" width="9" height="12" rx="1"/></svg>
+            </button>
+        </div>
+    </aside>
+
+    <div class="app-layout">
+        <div class="topbar">
+            <a href="index.html">Home</a>
+            <span class="sep">/</span>
+            <a href="dashboard.html">Server Selection</a>
+            <span class="sep">/</span>
+            <a href="server-overview.html" id="bc-server">My Server</a>
+            <span class="sep">/</span>
+            <a href="modules.html" id="bc-modules-link" style="display:none">Modules</a>
+            <span class="current" id="bc-modules-cur">Modules</span>
+            <span class="sep" id="bc-module-sep" style="display:none">/</span>
+            <span class="current" id="bc-module-name" style="display:none"></span>
+        </div>
+
+        <script>try{var _gi=new URLSearchParams(location.search).get('guild');if(_gi){var _gc=localStorage.getItem('guild_'+_gi);if(_gc)document.getElementById('bc-server').textContent=JSON.parse(_gc).name}}catch(e){}</script>
+        <div class="server-subnav">
+            <a href="server-overview.html" class="subnav-link" data-page="server-overview">Server</a>
+            <a href="modules.html" class="subnav-link active" data-page="modules">Modules</a>
+            <a href="server-commands.html" class="subnav-link" data-page="server-commands">Commands</a>
+            <a href="server-logs.html" class="subnav-link" data-page="server-logs">Logs</a>
+        </div>
+
+        <div class="page">
+
+            <div class="server-bar">
+                <img src="https://cdn.discordapp.com/embed/avatars/0.png" alt="Server Icon" id="server-icon">
+                <span class="server-name" id="server-name">My Server</span>
+                <a href="dashboard.html" class="switch-link">Switch Server</a>
+            </div>
+
+            <!-- ── Moderation & Safety ───────────────────────────────────── -->
+            <p class="section-heading">Moderation &amp; Safety</p>
+            <div class="module-grid">
+
+                <div class="module-card" id="card-moderation">
+                    <div class="card-top">
+                        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+                        <label class="toggle-switch" onclick="event.stopPropagation()">
+                            <input type="checkbox" checked onchange="togglePower('moderation', this)">
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                    </div>
+                    <div class="card-body" onclick="openModule('moderation', 'Moderation')">
+                        <h3>Moderation</h3>
+                        <p>Custom warning categories with per-offense escalation.</p>
+                        <span class="card-expand-hint">Configure &rarr;</span>
+                    </div>
+                </div>
+
+                <div class="module-card" id="card-automod">
+                    <div class="card-top">
+                        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+                        <label class="toggle-switch" onclick="event.stopPropagation()">
+                            <input type="checkbox" onchange="togglePower('automod', this)">
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                    </div>
+                    <div class="card-body" onclick="openModule('automod', 'Automod')">
+                        <h3>Automod</h3>
+                        <p>Automatically filter banned words and catch spam.</p>
+                        <span class="card-expand-hint">Configure &rarr;</span>
+                    </div>
+                </div>
+
+                <div class="module-card" id="card-slowmode">
+                    <div class="card-top">
+                        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+                        <label class="toggle-switch" onclick="event.stopPropagation()">
+                            <input type="checkbox" onchange="togglePower('slowmode', this)">
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                    </div>
+                    <div class="card-body" onclick="openModule('slowmode', 'Slowmode Control')">
+                        <h3>Slowmode Control</h3>
+                        <p>Set per-channel message slowmode via command.</p>
+                        <span class="card-expand-hint">Configure &rarr;</span>
+                    </div>
+                </div>
+
+                <div class="module-card" id="card-channellock">
+                    <div class="card-top">
+                        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+                        <label class="toggle-switch" onclick="event.stopPropagation()">
+                            <input type="checkbox" onchange="togglePower('channellock', this)">
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                    </div>
+                    <div class="card-body" onclick="openModule('channellock', 'Channel Lock')">
+                        <h3>Channel Lock</h3>
+                        <p>Lock and unlock channels to pause conversation instantly.</p>
+                        <span class="card-expand-hint">Configure &rarr;</span>
+                    </div>
+                </div>
+
+                <div class="module-card" id="card-autodehoist">
+                    <div class="card-top">
+                        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+                        <label class="toggle-switch" onclick="event.stopPropagation()">
+                            <input type="checkbox" onchange="togglePower('autodehoist', this)">
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                    </div>
+                    <div class="card-body" onclick="openModule('autodehoist', 'Auto-dehoist')">
+                        <h3>Auto-dehoist</h3>
+                        <p>Rename members who use symbols to push themselves to the top of the list.</p>
+                        <span class="card-expand-hint">Configure &rarr;</span>
+                    </div>
+                </div>
+
+                <div class="module-card" id="card-altdetection">
+                    <div class="card-top">
+                        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+                        <label class="toggle-switch" onclick="event.stopPropagation()">
+                            <input type="checkbox" onchange="togglePower('altdetection', this)">
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                    </div>
+                    <div class="card-body" onclick="openModule('altdetection', 'Alt Detection')">
+                        <h3>Alt Detection</h3>
+                        <p>Flag or act on accounts that are too new to join.</p>
+                        <span class="card-expand-hint">Configure &rarr;</span>
+                    </div>
+                </div>
+
+                <div class="module-card" id="card-raidmode">
+                    <div class="card-top">
+                        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+                        <label class="toggle-switch" onclick="event.stopPropagation()">
+                            <input type="checkbox" onchange="togglePower('raidmode', this)">
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                    </div>
+                    <div class="card-body" onclick="openModule('raidmode', 'Raid Mode')">
+                        <h3>Raid Mode</h3>
+                        <p>Auto-lockdown the server when a join spike is detected.</p>
+                        <span class="card-expand-hint">Configure &rarr;</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ── Logging ───────────────────────────────────────────────── -->
+            <p class="section-heading">Logging</p>
+            <div class="module-grid">
+
+                <div class="module-card" id="card-modlogs">
+                    <div class="card-top">
+                        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+                        <label class="toggle-switch" onclick="event.stopPropagation()">
+                            <input type="checkbox" checked onchange="togglePower('modlogs', this)">
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                    </div>
+                    <div class="card-body" onclick="openModule('modlogs', 'Mod Logs')">
+                        <h3>Mod Logs</h3>
+                        <p>Log every moderation action to a dedicated channel.</p>
+                        <span class="card-expand-hint">Configure &rarr;</span>
+                    </div>
+                </div>
+
+                <div class="module-card" id="card-voicelogs">
+                    <div class="card-top">
+                        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+                        <label class="toggle-switch" onclick="event.stopPropagation()">
+                            <input type="checkbox" onchange="togglePower('voicelogs', this)">
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                    </div>
+                    <div class="card-body" onclick="openModule('voicelogs', 'Voice Logs')">
+                        <h3>Voice Logs</h3>
+                        <p>Track voice channel joins, leaves, moves, and mutes.</p>
+                        <span class="card-expand-hint">Configure &rarr;</span>
+                    </div>
+                </div>
+
+                <div class="module-card" id="card-rolelogs">
+                    <div class="card-top">
+                        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+                        <label class="toggle-switch" onclick="event.stopPropagation()">
+                            <input type="checkbox" onchange="togglePower('rolelogs', this)">
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                    </div>
+                    <div class="card-body" onclick="openModule('rolelogs', 'Role & Nickname Logs')">
+                        <h3>Role &amp; Nickname Logs</h3>
+                        <p>Log role assignments, removals, and nickname changes.</p>
+                        <span class="card-expand-hint">Configure &rarr;</span>
+                    </div>
+                </div>
+
+                <div class="module-card" id="card-serverlogs">
+                    <div class="card-top">
+                        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+                        <label class="toggle-switch" onclick="event.stopPropagation()">
+                            <input type="checkbox" onchange="togglePower('serverlogs', this)">
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                    </div>
+                    <div class="card-body" onclick="openModule('serverlogs', 'Server Logs')">
+                        <h3>Server Logs</h3>
+                        <p>Capture channel, role, and server setting changes.</p>
+                        <span class="card-expand-hint">Configure &rarr;</span>
+                    </div>
+                </div>
+
+                <div class="module-card" id="card-invitetracking">
+                    <div class="card-top">
+                        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+                        <label class="toggle-switch" onclick="event.stopPropagation()">
+                            <input type="checkbox" onchange="togglePower('invitetracking', this)">
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                    </div>
+                    <div class="card-body" onclick="openModule('invitetracking', 'Invite Tracking')">
+                        <h3>Invite Tracking</h3>
+                        <p>See who invited whom and track invite usage counts.</p>
+                        <span class="card-expand-hint">Configure &rarr;</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ── Utility ───────────────────────────────────────────────── -->
+            <p class="section-heading">Utility</p>
+            <div class="module-grid">
+
+                <div class="module-card" id="card-welcome">
+                    <div class="card-top">
+                        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+                        <label class="toggle-switch" onclick="event.stopPropagation()">
+                            <input type="checkbox" onchange="togglePower('welcome', this)">
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                    </div>
+                    <div class="card-body" onclick="openModule('welcome', 'Welcome')">
+                        <h3>Welcome</h3>
+                        <p>Greet new members and announce departures.</p>
+                        <span class="card-expand-hint">Configure &rarr;</span>
+                    </div>
+                </div>
+
+                <div class="module-card" id="card-mop">
+                    <div class="card-top">
+                        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+                        <label class="toggle-switch" onclick="event.stopPropagation()">
+                            <input type="checkbox" onchange="togglePower('mop', this)">
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                    </div>
+                    <div class="card-body" onclick="openModule('mop', 'Mop Tool')">
+                        <h3>Mop Tool</h3>
+                        <p>Bulk delete messages to clean up channels fast.</p>
+                        <span class="card-expand-hint">Configure &rarr;</span>
+                    </div>
+                </div>
+
+                <div class="module-card" id="card-polls">
+                    <div class="card-top">
+                        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+                        <label class="toggle-switch" onclick="event.stopPropagation()">
+                            <input type="checkbox" onchange="togglePower('polls', this)">
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                    </div>
+                    <div class="card-body" onclick="openModule('polls', 'Polls')">
+                        <h3>Polls</h3>
+                        <p>Create timed polls with multiple options and live results.</p>
+                        <span class="card-expand-hint">Configure &rarr;</span>
+                    </div>
+                </div>
+
+                <div class="module-card" id="card-reminders">
+                    <div class="card-top">
+                        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+                        <label class="toggle-switch" onclick="event.stopPropagation()">
+                            <input type="checkbox" onchange="togglePower('reminders', this)">
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                    </div>
+                    <div class="card-body" onclick="openModule('reminders', 'Reminders')">
+                        <h3>Reminders</h3>
+                        <p>Let members schedule reminders for themselves or a channel.</p>
+                        <span class="card-expand-hint">Configure &rarr;</span>
+                    </div>
+                </div>
+
+                <div class="module-card" id="card-starboard">
+                    <div class="card-top">
+                        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+                        <label class="toggle-switch" onclick="event.stopPropagation()">
+                            <input type="checkbox" onchange="togglePower('starboard', this)">
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                    </div>
+                    <div class="card-body" onclick="openModule('starboard', 'Starboard')">
+                        <h3>Starboard</h3>
+                        <p>Pin popular messages to a hall-of-fame channel automatically.</p>
+                        <span class="card-expand-hint">Configure &rarr;</span>
+                    </div>
+                </div>
+
+                <div class="module-card" id="card-tickets">
+                    <div class="card-top">
+                        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+                        <label class="toggle-switch" onclick="event.stopPropagation()">
+                            <input type="checkbox" onchange="togglePower('tickets', this)">
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                    </div>
+                    <div class="card-body" onclick="openModule('tickets', 'Ticket System')">
+                        <h3>Ticket System</h3>
+                        <p>Let members open private support threads via button.</p>
+                        <span class="card-expand-hint">Configure &rarr;</span>
+                    </div>
+                </div>
+
+                <div class="module-card" id="card-serverstats">
+                    <div class="card-top">
+                        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+                        <label class="toggle-switch" onclick="event.stopPropagation()">
+                            <input type="checkbox" onchange="togglePower('serverstats', this)">
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                    </div>
+                    <div class="card-body" onclick="openModule('serverstats', 'Server Stats')">
+                        <h3>Server Stats</h3>
+                        <p>Live voice-channel counters showing member, online, and bot counts.</p>
+                        <span class="card-expand-hint">Configure &rarr;</span>
+                    </div>
+                </div>
+
+                <div class="module-card" id="card-rolemenus">
+                    <div class="card-top">
+                        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+                        <label class="toggle-switch" onclick="event.stopPropagation()">
+                            <input type="checkbox" onchange="togglePower('rolemenus', this)">
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                    </div>
+                    <div class="card-body" onclick="openModule('rolemenus', 'Role Menus')">
+                        <h3>Role Menus</h3>
+                        <p>Button-based role self-assignment menus posted to any channel.</p>
+                        <span class="card-expand-hint">Configure &rarr;</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ── Fun & Engagement ──────────────────────────────────────── -->
+            <p class="section-heading">Fun &amp; Engagement</p>
+            <div class="module-grid">
+
+                <div class="module-card" id="card-trivia">
+                    <div class="card-top">
+                        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+                        <label class="toggle-switch" onclick="event.stopPropagation()">
+                            <input type="checkbox" onchange="togglePower('trivia', this)">
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                    </div>
+                    <div class="card-body" onclick="openModule('trivia', 'Trivia & Minigames')">
+                        <h3>Trivia &amp; Minigames</h3>
+                        <p>Run trivia rounds and quick minigames in any channel.</p>
+                        <span class="card-expand-hint">Configure &rarr;</span>
+                    </div>
+                </div>
+
+                <div class="module-card" id="card-economy">
+                    <div class="card-top">
+                        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+                        <label class="toggle-switch" onclick="event.stopPropagation()">
+                            <input type="checkbox" onchange="togglePower('economy', this)">
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                    </div>
+                    <div class="card-body" onclick="openModule('economy', 'Economy')">
+                        <h3>Economy</h3>
+                        <p>Server currency, daily rewards, a shop, and leaderboard.</p>
+                        <span class="card-expand-hint">Configure &rarr;</span>
+                    </div>
+                </div>
+
+                <div class="module-card" id="card-customcommands">
+                    <div class="card-top">
+                        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+                        <label class="toggle-switch" onclick="event.stopPropagation()">
+                            <input type="checkbox" onchange="togglePower('customcommands', this)">
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                    </div>
+                    <div class="card-body" onclick="openModule('customcommands', 'Custom Commands')">
+                        <h3>Custom Commands</h3>
+                        <p>Define trigger-response pairs for server-specific slash commands.</p>
+                        <span class="card-expand-hint">Configure &rarr;</span>
+                    </div>
+                </div>
+
+                <div class="module-card" id="card-birthdays">
+                    <div class="card-top">
+                        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+                        <label class="toggle-switch" onclick="event.stopPropagation()">
+                            <input type="checkbox" onchange="togglePower('birthdays', this)">
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                    </div>
+                    <div class="card-body" onclick="openModule('birthdays', 'Birthdays')">
+                        <h3>Birthdays</h3>
+                        <p>Announce member birthdays and optionally assign a birthday role.</p>
+                        <span class="card-expand-hint">Configure &rarr;</span>
+                    </div>
+                </div>
+
+                <div class="module-card" id="card-confessions">
+                    <div class="card-top">
+                        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+                        <label class="toggle-switch" onclick="event.stopPropagation()">
+                            <input type="checkbox" onchange="togglePower('confessions', this)">
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                    </div>
+                    <div class="card-body" onclick="openModule('confessions', 'Confessions')">
+                        <h3>Confessions</h3>
+                        <p>Anonymous message board with optional mod review before posting.</p>
+                        <span class="card-expand-hint">Configure &rarr;</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ── Premium ───────────────────────────────────────────────── -->
+            <p class="section-heading">Premium</p>
+            <div class="module-grid">
+
+                <div class="module-card" id="card-levels">
+                    <div class="card-top">
+                        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+                        <label class="toggle-switch" onclick="event.stopPropagation()">
+                            <input type="checkbox" onchange="togglePower('levels', this)">
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                    </div>
+                    <div class="card-body" onclick="openModule('levels', 'Levels')">
+                        <h3>Levels</h3>
+                        <p>Reward active members with XP and level-up roles.</p>
+                        <span class="card-expand-hint">Configure &rarr;</span>
+                    </div>
+                </div>
+
+                <div class="module-card" id="card-giveaways">
+                    <div class="card-top">
+                        <div class="card-badges"><span class="badge badge-premium">Premium</span></div>
+                        <label class="toggle-switch" onclick="event.stopPropagation()">
+                            <input type="checkbox" onchange="togglePower('giveaways', this)">
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                    </div>
+                    <div class="card-body" onclick="openModule('giveaways', 'Giveaways')">
+                        <h3>Giveaways</h3>
+                        <p>Run giveaways with automatic winner selection.</p>
+                        <span class="card-expand-hint">Configure &rarr;</span>
+                    </div>
+                </div>
+
+                <div class="module-card" id="card-twitch">
+                    <div class="card-top">
+                        <div class="card-badges"><span class="badge badge-premium">Premium</span></div>
+                        <label class="toggle-switch" onclick="event.stopPropagation()">
+                            <input type="checkbox" onchange="togglePower('twitch', this)">
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                    </div>
+                    <div class="card-body" onclick="openModule('twitch', 'Twitch')">
+                        <h3>Twitch</h3>
+                        <p>Post notifications when streamers go live.</p>
+                        <span class="card-expand-hint">Configure &rarr;</span>
+                    </div>
+                </div>
+
+                <div class="module-card" id="card-youtube">
+                    <div class="card-top">
+                        <div class="card-badges"><span class="badge badge-premium">Premium</span></div>
+                        <label class="toggle-switch" onclick="event.stopPropagation()">
+                            <input type="checkbox" onchange="togglePower('youtube', this)">
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                    </div>
+                    <div class="card-body" onclick="openModule('youtube', 'YouTube')">
+                        <h3>YouTube</h3>
+                        <p>Post notifications when channels upload new videos.</p>
+                        <span class="card-expand-hint">Configure &rarr;</span>
+                    </div>
+                </div>
+
+                <div class="module-card" id="card-reactionroles">
+                    <div class="card-top">
+                        <div class="card-badges"><span class="badge badge-premium">Premium</span></div>
+                        <label class="toggle-switch" onclick="event.stopPropagation()">
+                            <input type="checkbox" onchange="togglePower('reactionroles', this)">
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                    </div>
+                    <div class="card-body" onclick="openModule('reactionroles', 'Reaction Roles')">
+                        <h3>Reaction Roles</h3>
+                        <p>Let members self-assign roles by reacting to a message.</p>
+                        <span class="card-expand-hint">Configure &rarr;</span>
+                    </div>
+                </div>
+
+                <div class="module-card" id="card-music">
+                    <div class="card-top">
+                        <div class="card-badges"><span class="badge badge-premium">Premium</span></div>
+                        <label class="toggle-switch" onclick="event.stopPropagation()">
+                            <input type="checkbox" onchange="togglePower('music', this)">
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                    </div>
+                    <div class="card-body" onclick="openModule('music', 'Music & Voice')">
+                        <h3>Music &amp; Voice</h3>
+                        <p>Queue and play audio in voice channels with DJ controls.</p>
+                        <span class="card-expand-hint">Configure &rarr;</span>
+                    </div>
+                </div>
+
+                <div class="module-card" id="card-aimoderation">
+                    <div class="card-top">
+                        <div class="card-badges"><span class="badge badge-premium">Premium</span></div>
+                        <label class="toggle-switch" onclick="event.stopPropagation()">
+                            <input type="checkbox" onchange="togglePower('aimoderation', this)">
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                    </div>
+                    <div class="card-body" onclick="openModule('aimoderation', 'AI Moderation')">
+                        <h3>AI Moderation</h3>
+                        <p>AI-powered detection for toxic messages, spam, and NSFW content.</p>
+                        <span class="card-expand-hint">Configure &rarr;</span>
+                    </div>
+                </div>
+
+                <div class="module-card" id="card-analytics">
+                    <div class="card-top">
+                        <div class="card-badges"><span class="badge badge-premium">Premium</span></div>
+                        <label class="toggle-switch" onclick="event.stopPropagation()">
+                            <input type="checkbox" onchange="togglePower('analytics', this)">
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                    </div>
+                    <div class="card-body" onclick="openModule('analytics', 'Analytics')">
+                        <h3>Analytics</h3>
+                        <p>Message trends, join/leave graphs, peak hours, and command usage.</p>
+                        <span class="card-expand-hint">Configure &rarr;</span>
+                    </div>
+                </div>
+
+                <div class="module-card" id="card-crosspost">
+                    <div class="card-top">
+                        <div class="card-badges"><span class="badge badge-premium">Premium</span></div>
+                        <label class="toggle-switch" onclick="event.stopPropagation()">
+                            <input type="checkbox" onchange="togglePower('crosspost', this)">
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                    </div>
+                    <div class="card-body" onclick="openModule('crosspost', 'Crosspost')">
+                        <h3>Crosspost</h3>
+                        <p>Mirror announcements from one channel to multiple servers.</p>
+                        <span class="card-expand-hint">Configure &rarr;</span>
+                    </div>
+                </div>
+
+                <div class="module-card" id="card-custombrand">
+                    <div class="card-top">
+                        <div class="card-badges"><span class="badge badge-premium">Premium</span></div>
+                        <label class="toggle-switch" onclick="event.stopPropagation()">
+                            <input type="checkbox" onchange="togglePower('custombrand', this)">
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                    </div>
+                    <div class="card-body" onclick="openModule('custombrand', 'Custom Branding')">
+                        <h3>Custom Branding</h3>
+                        <p>Give the bot a custom name, avatar, and status per server.</p>
+                        <span class="card-expand-hint">Configure &rarr;</span>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <footer>
+            <span>&copy; 2026 Graphite Bot</span>
+            <a href="privacy.html">Privacy Policy</a>
+            <a href="terms.html">Terms of Service</a>
+        </footer>
+    </div>
+
+    <!-- ── Modal ──────────────────────────────────────────────────────────── -->
+    <div class="modal-backdrop" id="modal-backdrop">
+        <div class="modal-panel">
+            <div class="modal-header">
+                <span class="modal-title" id="modal-title"></span>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-body"></div>
+            <div class="modal-footer">
+                <a href="#" id="modal-cmd-link" class="btn btn-ghost" style="margin-right:auto;">View Commands &rarr;</a>
+                <button class="btn btn-primary" onclick="saveAlert()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Settings templates (hidden) ───────────────────────────────────── -->
+
+    <!-- Moderation -->
+    <div id="tmpl-moderation" hidden>
+        <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:0.75rem;">
+            Define warning categories. Each row is an offense &mdash; 1st warn triggers row 1, 2nd triggers row 2, etc. Up to 10 rows per category.
+        </p>
+        <div id="warn-categories"></div>
+        <button class="btn btn-ghost" onclick="addWarnCategory()" style="margin-top:0.5rem;">+ Add Category</button>
+    </div>
+
+    <!-- Automod -->
+    <div id="tmpl-automod" hidden>
+        <label>Banned Words (one per line)</label>
+        <textarea placeholder="word1&#10;word2&#10;word3"></textarea>
+        <label>Spam threshold (messages / 5 seconds)</label>
+        <input type="number" value="5" min="1">
+        <label>Action on violation</label>
+        <select>
+            <option>Delete message</option>
+            <option>Delete and warn</option>
+            <option>Delete and mute</option>
+        </select>
+        <div class="checkbox-row" style="margin-top:0.75rem;"><input type="checkbox"> Filter links</div>
+        <div class="checkbox-row"><input type="checkbox"> Filter excessive caps</div>
+    </div>
+
+    <!-- Slowmode -->
+    <div id="tmpl-slowmode" hidden>
+        <label>Minimum permission to use /slowmode</label>
+        <select>
+            <option>Manage Messages</option>
+            <option>Manage Channels</option>
+            <option>Administrator</option>
+        </select>
+        <label>Default duration</label>
+        <input type="text" placeholder="e.g. 5s, 30s, 1m">
+        <label>Max allowed slowmode (seconds)</label>
+        <input type="number" value="21600" min="1" max="21600">
+        <small>Discord maximum is 21600 seconds (6 hours).</small>
+    </div>
+
+    <!-- Channel Lock -->
+    <div id="tmpl-channellock" hidden>
+        <label>Minimum permission to use /lock</label>
+        <select>
+            <option>Manage Messages</option>
+            <option>Manage Channels</option>
+            <option>Administrator</option>
+        </select>
+        <label>Lock message (sent in channel when locked)</label>
+        <input type="text" placeholder="This channel has been locked by a moderator.">
+        <label>Unlock message (sent in channel when unlocked)</label>
+        <input type="text" placeholder="This channel has been unlocked.">
+        <div class="checkbox-row" style="margin-top:0.75rem;"><input type="checkbox" checked> Log lock/unlock actions to mod log</div>
+    </div>
+
+    <!-- Auto-dehoist -->
+    <div id="tmpl-autodehoist" hidden>
+        <label>Replacement prefix character</label>
+        <input type="text" value="!" maxlength="1" placeholder="!">
+        <small>Members whose names start with a symbol will have this character prepended to move them down the list.</small>
+        <div class="checkbox-row" style="margin-top:0.75rem;"><input type="checkbox" checked> Log nickname changes to mod log</div>
+    </div>
+
+    <!-- Alt Detection -->
+    <div id="tmpl-altdetection" hidden>
+        <label>Minimum account age (days)</label>
+        <input type="number" value="7" min="1">
+        <label>Action on detection</label>
+        <select>
+            <option>DM and flag in review channel</option>
+            <option>Kick</option>
+            <option>Ban</option>
+        </select>
+        <label>Flag / alert channel</label>
+        <select class="channel-select"><option value="">— Select a channel —</option></select>
+        <label>DM message sent to flagged user</label>
+        <textarea placeholder="Your account is too new to join this server. Please try again in a few days."></textarea>
+    </div>
+
+    <!-- Raid Mode -->
+    <div id="tmpl-raidmode" hidden>
+        <label>Join spike threshold (joins per minute)</label>
+        <input type="number" value="10" min="1">
+        <label>Action when triggered</label>
+        <select>
+            <option>Enable phone verification</option>
+            <option>Lock all channels</option>
+            <option>Both</option>
+        </select>
+        <label>Auto-disable after (minutes, 0 = manual only)</label>
+        <input type="number" value="10" min="0">
+        <label>Alert channel</label>
+        <select class="channel-select"><option value="">— Select a channel —</option></select>
+        <div class="checkbox-row" style="margin-top:0.75rem;"><input type="checkbox" checked> Ping @here when raid mode activates</div>
+    </div>
+
+    <!-- Mod Logs -->
+    <div id="tmpl-modlogs" hidden>
+        <label>Log Channel</label>
+        <select class="channel-select"><option value="">— Select a channel —</option></select>
+        <fieldset>
+            <legend>Events to Log</legend>
+            <div class="checkbox-row"><input type="checkbox" checked> Warns</div>
+            <div class="checkbox-row"><input type="checkbox" checked> Mutes</div>
+            <div class="checkbox-row"><input type="checkbox" checked> Kicks</div>
+            <div class="checkbox-row"><input type="checkbox" checked> Bans</div>
+            <div class="checkbox-row"><input type="checkbox" checked> Unbans</div>
+            <div class="checkbox-row"><input type="checkbox"> Message Deletes</div>
+            <div class="checkbox-row"><input type="checkbox"> Message Edits</div>
+            <div class="checkbox-row"><input type="checkbox"> Member Joins</div>
+            <div class="checkbox-row"><input type="checkbox"> Member Leaves</div>
+        </fieldset>
+    </div>
+
+    <!-- Voice Logs -->
+    <div id="tmpl-voicelogs" hidden>
+        <label>Log Channel</label>
+        <select class="channel-select"><option value="">— Select a channel —</option></select>
+        <fieldset>
+            <legend>Events to Log</legend>
+            <div class="checkbox-row"><input type="checkbox" checked> Member joins voice channel</div>
+            <div class="checkbox-row"><input type="checkbox" checked> Member leaves voice channel</div>
+            <div class="checkbox-row"><input type="checkbox" checked> Member moves between channels</div>
+            <div class="checkbox-row"><input type="checkbox"> Server mute / unmute</div>
+            <div class="checkbox-row"><input type="checkbox"> Server deafen / undeafen</div>
+        </fieldset>
+    </div>
+
+    <!-- Role & Nickname Logs -->
+    <div id="tmpl-rolelogs" hidden>
+        <label>Log Channel</label>
+        <select class="channel-select"><option value="">— Select a channel —</option></select>
+        <fieldset>
+            <legend>Events to Log</legend>
+            <div class="checkbox-row"><input type="checkbox" checked> Role assigned to member</div>
+            <div class="checkbox-row"><input type="checkbox" checked> Role removed from member</div>
+            <div class="checkbox-row"><input type="checkbox" checked> Nickname changed</div>
+            <div class="checkbox-row"><input type="checkbox"> Username changed</div>
+        </fieldset>
+    </div>
+
+    <!-- Server Logs -->
+    <div id="tmpl-serverlogs" hidden>
+        <label>Log Channel</label>
+        <select class="channel-select"><option value="">— Select a channel —</option></select>
+        <fieldset>
+            <legend>Events to Log</legend>
+            <div class="checkbox-row"><input type="checkbox" checked> Channel created / deleted</div>
+            <div class="checkbox-row"><input type="checkbox" checked> Channel settings changed</div>
+            <div class="checkbox-row"><input type="checkbox" checked> Role created / deleted</div>
+            <div class="checkbox-row"><input type="checkbox" checked> Role permissions changed</div>
+            <div class="checkbox-row"><input type="checkbox"> Server settings changed</div>
+            <div class="checkbox-row"><input type="checkbox"> Emoji / sticker added or removed</div>
+        </fieldset>
+    </div>
+
+    <!-- Invite Tracking -->
+    <div id="tmpl-invitetracking" hidden>
+        <label>Log Channel</label>
+        <select class="channel-select"><option value="">— Select a channel —</option></select>
+        <div class="checkbox-row" style="margin-top:0.75rem;"><input type="checkbox" checked> Show who invited a member when they join</div>
+        <div class="checkbox-row"><input type="checkbox"> Notify invite creator when their invite is used</div>
+    </div>
+
+    <!-- Welcome -->
+    <div id="tmpl-welcome" hidden>
+        <label>Welcome Channel</label>
+        <select class="channel-select"><option value="">— Select a channel —</option></select>
+        <label>Welcome Message</label>
+        <textarea placeholder="Welcome {user} to {server}!"></textarea>
+        <small>Variables: {user}, {server}, {membercount}</small>
+        <div class="checkbox-row" style="margin-top:0.75rem;"><input type="checkbox"> Send welcome as DM instead</div>
+        <label>Leave Channel</label>
+        <select class="channel-select"><option value="">— None (disabled) —</option></select>
+        <label>Leave Message</label>
+        <textarea placeholder="{user} has left the server."></textarea>
+    </div>
+
+    <!-- Mop Tool -->
+    <div id="tmpl-mop" hidden>
+        <label>Minimum permission to use /mop</label>
+        <select>
+            <option>Manage Messages</option>
+            <option>Kick Members</option>
+            <option>Ban Members</option>
+            <option>Administrator</option>
+        </select>
+        <label>Max messages per use</label>
+        <input type="number" value="100" min="1" max="1000">
+        <div class="checkbox-row" style="margin-top:0.75rem;"><input type="checkbox" checked> Log mop actions to mod log</div>
+    </div>
+
+    <!-- Polls -->
+    <div id="tmpl-polls" hidden>
+        <label>Minimum permission to create polls</label>
+        <select>
+            <option>Everyone</option>
+            <option>Manage Messages</option>
+            <option>Administrator</option>
+        </select>
+        <label>Default poll duration</label>
+        <input type="text" placeholder="e.g. 1h, 12h, 1d">
+        <label>Max options per poll</label>
+        <input type="number" value="5" min="2" max="10">
+        <div class="checkbox-row" style="margin-top:0.75rem;"><input type="checkbox"> Allow multi-choice by default</div>
+        <div class="checkbox-row"><input type="checkbox" checked> Show live results while poll is open</div>
+    </div>
+
+    <!-- Reminders -->
+    <div id="tmpl-reminders" hidden>
+        <label>Max active reminders per user</label>
+        <input type="number" value="5" min="1">
+        <label>Max reminder duration</label>
+        <input type="text" value="1y" placeholder="e.g. 30d, 6m, 1y">
+        <div class="checkbox-row" style="margin-top:0.75rem;"><input type="checkbox" checked> Allow reminders in a specific channel (not just DM)</div>
+    </div>
+
+    <!-- Starboard -->
+    <div id="tmpl-starboard" hidden>
+        <label>Starboard Channel</label>
+        <select class="channel-select"><option value="">— Select a channel —</option></select>
+        <label>Reaction emoji</label>
+        <input type="text" value="⭐" placeholder="⭐">
+        <label>Stars required to post</label>
+        <input type="number" value="3" min="1">
+        <div class="checkbox-row" style="margin-top:0.75rem;"><input type="checkbox" checked> Ignore bots</div>
+        <div class="checkbox-row"><input type="checkbox"> Allow self-stars</div>
+    </div>
+
+    <!-- Tickets -->
+    <div id="tmpl-tickets" hidden>
+        <label>Ticket Category (channel category name or ID)</label>
+        <input type="text" placeholder="Support Tickets">
+        <label>Support Role</label>
+        <input type="text" placeholder="Role name or ID">
+        <label>Welcome Message</label>
+        <textarea placeholder="Thanks for opening a ticket! A moderator will be with you shortly."></textarea>
+        <label>Max open tickets per user</label>
+        <input type="number" value="1" min="1">
+        <div class="checkbox-row" style="margin-top:0.75rem;"><input type="checkbox" checked> Save transcript when ticket is closed</div>
+        <label>Transcript Channel (optional)</label>
+        <select class="channel-select"><option value="">— None —</option></select>
+    </div>
+
+    <!-- Server Stats -->
+    <div id="tmpl-serverstats" hidden>
+        <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:0.75rem;">Set the voice channel ID to display each stat. Leave blank to disable that counter.</p>
+        <label>Member Count Channel ID</label>
+        <input type="text" placeholder="Channel ID">
+        <label>Online Count Channel ID</label>
+        <input type="text" placeholder="Channel ID">
+        <label>Bot Count Channel ID</label>
+        <input type="text" placeholder="Channel ID">
+        <label>Channel Count Channel ID</label>
+        <input type="text" placeholder="Channel ID">
+        <label>Label format</label>
+        <input type="text" value="Members: {count}" placeholder="Members: {count}">
+        <small>Use {count} as the placeholder for the live number.</small>
+    </div>
+
+    <!-- Role Menus -->
+    <div id="tmpl-rolemenus" hidden>
+        <div id="rm-sets">
+            <div class="rm-set">
+                <label>Menu Title</label>
+                <input type="text" placeholder="Pick your roles">
+                <label>Channel to post in</label>
+                <select class="channel-select"><option value="">— Select a channel —</option></select>
+                <label>Mode</label>
+                <select>
+                    <option>Normal (toggle)</option>
+                    <option>Unique (only one at a time)</option>
+                </select>
+                <fieldset style="margin-top:0.75rem;">
+                    <legend>Button &rarr; Role Pairs</legend>
+                    <div class="rm-pairs">
+                        <div style="display:flex;gap:0.5rem;margin-top:0.4rem;">
+                            <input type="text" placeholder="Button label">
+                            <input type="text" placeholder="Role name or ID">
+                            <button class="btn btn-danger" style="padding:0.3rem 0.6rem;" onclick="this.parentElement.remove()">&#x2715;</button>
+                        </div>
+                    </div>
+                    <button class="btn btn-ghost" style="margin-top:0.5rem;font-size:0.8rem;" onclick="addRMPair(this)">+ Add Pair</button>
+                </fieldset>
+            </div>
+        </div>
+        <button class="btn btn-ghost" style="margin-top:0.75rem;font-size:0.8rem;" onclick="addRMSet()">+ Add New Menu</button>
+    </div>
+
+    <!-- Trivia -->
+    <div id="tmpl-trivia" hidden>
+        <label>Default category</label>
+        <select>
+            <option>Mixed</option>
+            <option>General Knowledge</option>
+            <option>Science</option>
+            <option>History</option>
+            <option>Geography</option>
+            <option>Entertainment</option>
+            <option>Sports</option>
+        </select>
+        <label>Default difficulty</label>
+        <select>
+            <option>Mixed</option>
+            <option>Easy</option>
+            <option>Medium</option>
+            <option>Hard</option>
+        </select>
+        <label>Questions per game</label>
+        <input type="number" value="10" min="1" max="25">
+        <label>Time per question (seconds)</label>
+        <input type="number" value="20" min="5" max="60">
+    </div>
+
+    <!-- Economy -->
+    <div id="tmpl-economy" hidden>
+        <label>Currency name</label>
+        <input type="text" placeholder="Coins">
+        <label>Currency symbol</label>
+        <input type="text" placeholder="🪙" maxlength="4">
+        <label>Starting balance</label>
+        <input type="number" value="100" min="0">
+        <label>Daily reward amount</label>
+        <input type="number" value="50" min="1">
+        <label>Max wallet balance</label>
+        <input type="number" value="100000" min="1">
+        <div class="checkbox-row" style="margin-top:0.75rem;"><input type="checkbox" checked> Enable shop</div>
+        <div class="checkbox-row"><input type="checkbox" checked> Enable leaderboard</div>
+    </div>
+
+    <!-- Custom Commands -->
+    <div id="tmpl-customcommands" hidden>
+        <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:0.75rem;">Each entry becomes a /command that responds with the set text.</p>
+        <div id="cc-list">
+            <div style="display:flex;gap:0.5rem;margin-top:0.4rem;">
+                <input type="text" placeholder="command-name" style="width:140px;">
+                <input type="text" placeholder="Response text">
+                <button class="btn btn-danger" style="padding:0.3rem 0.6rem;" onclick="this.parentElement.remove()">&#x2715;</button>
+            </div>
+        </div>
+        <button class="btn btn-ghost" style="margin-top:0.5rem;font-size:0.8rem;" onclick="addCustomCommand()">+ Add Command</button>
+    </div>
+
+    <!-- Birthdays -->
+    <div id="tmpl-birthdays" hidden>
+        <label>Birthday Announcement Channel</label>
+        <select class="channel-select"><option value="">— Select a channel —</option></select>
+        <label>Announcement Message</label>
+        <textarea placeholder="Happy birthday {user}! 🎉"></textarea>
+        <small>Variables: {user}, {server}</small>
+        <label>Announcement time (24h, server timezone)</label>
+        <input type="text" value="09:00" placeholder="HH:MM">
+        <label>Birthday Role (optional — assigned on birthday, removed next day)</label>
+        <input type="text" placeholder="Role name or ID">
+    </div>
+
+    <!-- Confessions -->
+    <div id="tmpl-confessions" hidden>
+        <label>Confessions Channel</label>
+        <select class="channel-select"><option value="">— Select a channel —</option></select>
+        <label>Mod Review Channel (optional)</label>
+        <select class="channel-select"><option value="">— None (post immediately) —</option></select>
+        <div class="checkbox-row" style="margin-top:0.75rem;"><input type="checkbox"> Require mod approval before posting</div>
+        <div class="checkbox-row"><input type="checkbox" checked> Allow users to submit anonymously via DM</div>
+    </div>
+
+    <!-- Levels (Premium) -->
+    <div id="tmpl-levels" hidden>
+        <label>Min XP per message</label>
+        <input type="number" value="15" min="1">
+        <label>Max XP per message</label>
+        <input type="number" value="25" min="1">
+        <label>XP cooldown (seconds)</label>
+        <input type="number" value="60" min="1">
+        <label>Level-up announcement channel</label>
+        <input type="text" placeholder="#general (blank to DM)">
+        <label>Level-up message</label>
+        <input type="text" value="{user} just reached level {level}!">
+        <small>Variables: {user}, {level}, {server}</small>
+        <fieldset>
+            <legend>Role Rewards</legend>
+            <div id="role-rewards-list">
+                <div style="display:flex;gap:0.5rem;margin-top:0.4rem;">
+                    <input type="number" min="1" placeholder="Level" style="width:80px;">
+                    <input type="text" placeholder="Role name or ID">
+                    <button class="btn btn-danger" style="padding:0.3rem 0.6rem;" onclick="this.parentElement.remove()">&#x2715;</button>
+                </div>
+            </div>
+            <button class="btn btn-ghost" style="margin-top:0.5rem;font-size:0.8rem;" onclick="addRoleReward()">+ Add Role Reward</button>
+        </fieldset>
+    </div>
+
+    <!-- Giveaways (Premium) -->
+    <div id="tmpl-giveaways" hidden>
+        <label>Default Giveaway Channel</label>
+        <select class="channel-select"><option value="">— Select a channel —</option></select>
+        <label>Default Number of Winners</label>
+        <input type="number" value="1" min="1">
+        <label>Default Duration</label>
+        <input type="text" placeholder="24h">
+        <small>Examples: 1h, 12h, 7d</small>
+        <label>Required Role to Enter (optional)</label>
+        <input type="text" placeholder="Role name or ID">
+        <label>Manager Role</label>
+        <input type="text" placeholder="Role name or ID">
+    </div>
+
+    <!-- Twitch (Premium) -->
+    <div id="tmpl-twitch" hidden>
+        <label>Notification Channel</label>
+        <select class="channel-select"><option value="">— Select a channel —</option></select>
+        <label>Notification Message</label>
+        <input type="text" value="{streamer} is now live! {url}">
+        <small>Variables: {streamer}, {title}, {game}, {url}</small>
+        <fieldset>
+            <legend>Tracked Streamers</legend>
+            <div id="twitch-list">
+                <div style="display:flex;gap:0.5rem;margin-top:0.4rem;">
+                    <input type="text" placeholder="Twitch username">
+                    <button class="btn btn-danger" style="padding:0.3rem 0.6rem;" onclick="this.parentElement.remove()">&#x2715;</button>
+                </div>
+            </div>
+            <button class="btn btn-ghost" style="margin-top:0.5rem;font-size:0.8rem;" onclick="addStreamer()">+ Add Streamer</button>
+        </fieldset>
+    </div>
+
+    <!-- YouTube (Premium) -->
+    <div id="tmpl-youtube" hidden>
+        <label>Notification Channel</label>
+        <select class="channel-select"><option value="">— Select a channel —</option></select>
+        <label>Notification Message</label>
+        <input type="text" value="{channel} just uploaded: {title} {url}">
+        <small>Variables: {channel}, {title}, {url}</small>
+        <fieldset>
+            <legend>Tracked Channels</legend>
+            <div id="youtube-list">
+                <div style="display:flex;gap:0.5rem;margin-top:0.4rem;">
+                    <input type="text" placeholder="YouTube channel name or ID">
+                    <button class="btn btn-danger" style="padding:0.3rem 0.6rem;" onclick="this.parentElement.remove()">&#x2715;</button>
+                </div>
+            </div>
+            <button class="btn btn-ghost" style="margin-top:0.5rem;font-size:0.8rem;" onclick="addYouTubeChannel()">+ Add Channel</button>
+        </fieldset>
+    </div>
+
+    <!-- Reaction Roles (Premium) -->
+    <div id="tmpl-reactionroles" hidden>
+        <div id="rr-sets">
+            <div class="rr-set">
+                <label>Message ID</label>
+                <input type="text" placeholder="Discord message ID">
+                <label>Channel</label>
+                <input type="text" placeholder="#roles">
+                <label>Mode</label>
+                <select>
+                    <option>Normal (toggle)</option>
+                    <option>Unique (only one at a time)</option>
+                    <option>Verify (remove reaction after assign)</option>
+                </select>
+                <fieldset style="margin-top:0.75rem;">
+                    <legend>Emoji &rarr; Role Pairs</legend>
+                    <div class="rr-pairs">
+                        <div style="display:flex;gap:0.5rem;margin-top:0.4rem;">
+                            <input type="text" placeholder="Emoji" style="width:80px;">
+                            <input type="text" placeholder="Role name or ID">
+                            <button class="btn btn-danger" style="padding:0.3rem 0.6rem;" onclick="this.parentElement.remove()">&#x2715;</button>
+                        </div>
+                    </div>
+                    <button class="btn btn-ghost" style="margin-top:0.5rem;font-size:0.8rem;" onclick="addRRPair(this)">+ Add Pair</button>
+                </fieldset>
+            </div>
+        </div>
+        <button class="btn btn-ghost" style="margin-top:0.75rem;font-size:0.8rem;" onclick="addRRSet()">+ Add New Set</button>
+    </div>
+
+    <!-- Music & Voice (Premium) -->
+    <div id="tmpl-music" hidden>
+        <label>DJ Role (can use all music commands)</label>
+        <input type="text" placeholder="Role name or ID">
+        <label>Default volume (1–100)</label>
+        <input type="number" value="50" min="1" max="100">
+        <label>Max queue size</label>
+        <input type="number" value="50" min="1">
+        <label>Vote skip threshold (%)</label>
+        <input type="number" value="50" min="1" max="100">
+        <div class="checkbox-row" style="margin-top:0.75rem;"><input type="checkbox" checked> Disconnect when queue is empty</div>
+        <div class="checkbox-row"><input type="checkbox"> Allow playlist imports</div>
+    </div>
+
+    <!-- AI Moderation (Premium) -->
+    <div id="tmpl-aimoderation" hidden>
+        <label>Detection sensitivity</label>
+        <select>
+            <option>Low (flag obvious violations only)</option>
+            <option>Medium</option>
+            <option>High (flag borderline content)</option>
+        </select>
+        <label>Action on detection</label>
+        <select>
+            <option>Flag for mod review</option>
+            <option>Delete message</option>
+            <option>Delete and warn member</option>
+        </select>
+        <label>Review Channel</label>
+        <select class="channel-select"><option value="">— Select a channel —</option></select>
+        <fieldset>
+            <legend>Detection Categories</legend>
+            <div class="checkbox-row"><input type="checkbox" checked> Toxicity &amp; hate speech</div>
+            <div class="checkbox-row"><input type="checkbox" checked> Spam &amp; flooding</div>
+            <div class="checkbox-row"><input type="checkbox" checked> NSFW links &amp; content</div>
+            <div class="checkbox-row"><input type="checkbox"> Self-harm &amp; crisis language</div>
+        </fieldset>
+    </div>
+
+    <!-- Analytics (Premium) -->
+    <div id="tmpl-analytics" hidden>
+        <label>Report Channel</label>
+        <select class="channel-select"><option value="">— Select a channel —</option></select>
+        <label>Report frequency</label>
+        <select>
+            <option>Daily</option>
+            <option>Weekly</option>
+            <option>Monthly</option>
+        </select>
+        <fieldset>
+            <legend>Include in Reports</legend>
+            <div class="checkbox-row"><input type="checkbox" checked> Message activity trends</div>
+            <div class="checkbox-row"><input type="checkbox" checked> Join &amp; leave trends</div>
+            <div class="checkbox-row"><input type="checkbox" checked> Peak activity hours</div>
+            <div class="checkbox-row"><input type="checkbox"> Command usage breakdown</div>
+            <div class="checkbox-row"><input type="checkbox"> Top active channels</div>
+        </fieldset>
+    </div>
+
+    <!-- Crosspost (Premium) -->
+    <div id="tmpl-crosspost" hidden>
+        <label>Source Channel</label>
+        <select class="channel-select"><option value="">— Select a channel —</option></select>
+        <label>Target Server &amp; Channel (one per line)</label>
+        <textarea placeholder="ServerID:ChannelID&#10;ServerID:ChannelID"></textarea>
+        <small>The bot must be in each target server with Send Messages permission.</small>
+        <div class="checkbox-row" style="margin-top:0.75rem;"><input type="checkbox" checked> Include embeds</div>
+        <div class="checkbox-row"><input type="checkbox" checked> Include attachments</div>
+        <div class="checkbox-row"><input type="checkbox"> Mention @here in target channels</div>
+    </div>
+
+    <!-- Custom Branding (Premium) -->
+    <div id="tmpl-custombrand" hidden>
+        <label>Bot nickname in this server</label>
+        <input type="text" placeholder="Graphite">
+        <label>Bot avatar URL (leave blank to use default)</label>
+        <input type="text" placeholder="https://...">
+        <label>Status message</label>
+        <input type="text" placeholder="Watching over {server}">
+        <small>Variables: {server}, {membercount}</small>
+        <label>Status type</label>
+        <select>
+            <option>Playing</option>
+            <option>Watching</option>
+            <option>Listening to</option>
+            <option>Streaming</option>
+        </select>
+    </div>
+
+    <script>
+        // ── Module toggle ─────────────────────────────────────────────────
+        const MODULE_CMD_SECTIONS = {
+            moderation:'#mod-safety', automod:'#mod-safety', slowmode:'#mod-safety',
+            channellock:'#mod-safety', autodehoist:'#mod-safety', altdetection:'#mod-safety',
+            raidmode:'#mod-safety', mop:'#mod-safety',
+            modlogs:'#logging', voicelogs:'#logging', rolelogs:'#logging',
+            serverlogs:'#logging', invitetracking:'#logging',
+            welcome:'#community', polls:'#community', reminders:'#community',
+            starboard:'#community', tickets:'#community', serverstats:'#community', rolemenus:'#community',
+            trivia:'#fun', economy:'#fun', customcommands:'#fun', birthdays:'#fun', confessions:'#fun',
+            levels:'#levels',
+            giveaways:'#premium', twitch:'#premium', youtube:'#premium',
+            reactionroles:'#premium', music:'#premium', aimoderation:'#premium',
+            analytics:'#premium', crosspost:'#premium', custombrand:'#premium',
+        };
+
+        function togglePower(id, checkbox) {
+            const card = document.getElementById(`card-${id}`);
+            card.classList.toggle('disabled', !checkbox.checked);
+            localStorage.setItem('graphite_module_' + id, checkbox.checked ? 'enabled' : 'disabled');
+            logActivity(id, checkbox.checked ? 'enabled' : 'disabled');
+        }
+
+        // ── Modal ─────────────────────────────────────────────────────────
+        function openModule(id, name) {
+            document.getElementById('modal-title').textContent = name;
+            const body = document.getElementById('modal-body');
+            body.innerHTML = document.getElementById(`tmpl-${id}`).innerHTML;
+            document.getElementById('modal-backdrop').classList.add('open');
+            document.body.style.overflow = 'hidden';
+            if (typeof populateChannels === 'function') populateChannels(body);
+
+            const guildParam = SERVER_GUILD_ID ? '?guild=' + SERVER_GUILD_ID : '';
+            document.getElementById('bc-modules-link').href = 'modules.html' + guildParam;
+            document.getElementById('bc-modules-link').style.display = '';
+            document.getElementById('bc-modules-cur').style.display = 'none';
+            document.getElementById('bc-module-sep').style.display = '';
+            const nameEl = document.getElementById('bc-module-name');
+            nameEl.textContent = name;
+            nameEl.style.display = '';
+
+            const section = MODULE_CMD_SECTIONS[id] || '';
+            const cmdLink = document.getElementById('modal-cmd-link');
+            cmdLink.href = 'server-commands.html' + guildParam + section;
+        }
+
+        function closeModal() {
+            document.getElementById('modal-backdrop').classList.remove('open');
+            document.body.style.overflow = '';
+
+            document.getElementById('bc-modules-link').style.display = 'none';
+            document.getElementById('bc-modules-cur').style.display = '';
+            document.getElementById('bc-module-sep').style.display = 'none';
+            document.getElementById('bc-module-name').style.display = 'none';
+        }
+
+        document.getElementById('modal-backdrop').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        function saveAlert() {
+            alert('Settings saved! (Backend not wired up yet)');
+        }
+
+        // ── Activity log ──────────────────────────────────────────────────
+        function logActivity(module, action) {
+            const log = document.querySelector('.activity-log');
+            if (!log) return;
+            const header = log.querySelector('.activity-log-header');
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            const dotClass = action === 'enabled' ? 'enabled' : 'disabled';
+            entry.innerHTML = `
+                <div class="log-dot ${dotClass}"></div>
+                <div class="log-text">${capitalize(module)} module <strong>${action}</strong></div>
+                <div class="log-time">Just now</div>
+            `;
+            header.after(entry);
+        }
+
+        function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+        // ── Init disabled state on load + seed localStorage defaults ─────
+        document.querySelectorAll('.module-card').forEach(card => {
+            const id = card.id.replace('card-', '');
+            const cb = card.querySelector('input[type="checkbox"]');
+            if (!cb) return;
+            if (localStorage.getItem('graphite_module_' + id) === null) {
+                localStorage.setItem('graphite_module_' + id, cb.checked ? 'enabled' : 'disabled');
+            }
+            if (!cb.checked) card.classList.add('disabled');
+        });
+
+        // ── Dynamic form helpers ──────────────────────────────────────────
+        function ordinal(n) {
+            const s = ['th','st','nd','rd'], v = n % 100;
+            return n + (s[(v-20)%10] || s[v] || s[0]);
+        }
+
+        function rebuildOffenseNumbers(tbody) {
+            Array.from(tbody.querySelectorAll('.offense-label')).forEach((el, i) => {
+                el.textContent = ordinal(i + 1) + ' offense';
+            });
+        }
+
+        function makeEscalationRow(tbody) {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><span class="offense-label"></span></td>
+                <td>
+                    <select onchange="toggleDuration(this)">
+                        <option value="warn">Warn</option>
+                        <option value="mute">Mute</option>
+                        <option value="kick">Kick</option>
+                        <option value="tempban">Temp Ban</option>
+                        <option value="ban">Perma Ban</option>
+                    </select>
+                </td>
+                <td class="duration-cell" style="visibility:hidden;">
+                    <input type="text" placeholder="e.g. 15m, 1h, 1d" style="width:100%;">
+                </td>
+                <td>
+                    <button class="btn btn-danger" style="padding:0.2rem 0.5rem;font-size:0.75rem;" onclick="removeEscalationRow(this)">&#x2715;</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+            rebuildOffenseNumbers(tbody);
+        }
+
+        function removeEscalationRow(btn) {
+            const tbody = btn.closest('tbody');
+            btn.closest('tr').remove();
+            rebuildOffenseNumbers(tbody);
+        }
+
+        function toggleDuration(select) {
+            const cell = select.closest('tr').querySelector('.duration-cell');
+            cell.style.visibility = ['mute','tempban'].includes(select.value) ? 'visible' : 'hidden';
+        }
+
+        function addEscalationRow(btn) {
+            const tbody = btn.previousElementSibling.querySelector('tbody');
+            if (tbody.querySelectorAll('tr').length >= 10) {
+                alert('Maximum 10 offense rows per category.');
+                return;
+            }
+            makeEscalationRow(tbody);
+        }
+
+        function addWarnCategory() {
+            const container = document.getElementById('warn-categories');
+            const cat = document.createElement('div');
+            cat.className = 'warn-category';
+            cat.innerHTML = `
+                <div class="warn-category-header">
+                    <input type="text" placeholder="Category name (e.g. racism, spam)">
+                    <button class="btn btn-danger" style="padding:0.3rem 0.6rem;" onclick="this.closest('.warn-category').remove()">Remove</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Offense</th>
+                            <th>Punishment</th>
+                            <th>Duration</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <button class="btn btn-ghost" style="margin-top:0.5rem;font-size:0.8rem;" onclick="addEscalationRow(this)">+ Add Row</button>
+                <hr style="border-color:var(--border);margin:0.75rem 0;">
+            `;
+            container.appendChild(cat);
+            makeEscalationRow(cat.querySelector('tbody'));
+        }
+
+        function addRoleReward() {
+            const list = document.getElementById('role-rewards-list');
+            const row = document.createElement('div');
+            row.style.cssText = 'display:flex;gap:0.5rem;margin-top:0.4rem;';
+            row.innerHTML = `
+                <input type="number" min="1" placeholder="Level" style="width:80px;">
+                <input type="text" placeholder="Role name or ID">
+                <button class="btn btn-danger" style="padding:0.3rem 0.6rem;" onclick="this.parentElement.remove()">&#x2715;</button>
+            `;
+            list.appendChild(row);
+        }
+
+        function addStreamer() {
+            const list = document.getElementById('twitch-list');
+            const row = document.createElement('div');
+            row.style.cssText = 'display:flex;gap:0.5rem;margin-top:0.4rem;';
+            row.innerHTML = `
+                <input type="text" placeholder="Twitch username">
+                <button class="btn btn-danger" style="padding:0.3rem 0.6rem;" onclick="this.parentElement.remove()">&#x2715;</button>
+            `;
+            list.appendChild(row);
+        }
+
+        function addYouTubeChannel() {
+            const list = document.getElementById('youtube-list');
+            const row = document.createElement('div');
+            row.style.cssText = 'display:flex;gap:0.5rem;margin-top:0.4rem;';
+            row.innerHTML = `
+                <input type="text" placeholder="YouTube channel name or ID">
+                <button class="btn btn-danger" style="padding:0.3rem 0.6rem;" onclick="this.parentElement.remove()">&#x2715;</button>
+            `;
+            list.appendChild(row);
+        }
+
+        function addRRPair(btn) {
+            const pairs = btn.previousElementSibling;
+            const row = document.createElement('div');
+            row.style.cssText = 'display:flex;gap:0.5rem;margin-top:0.4rem;';
+            row.innerHTML = `
+                <input type="text" placeholder="Emoji" style="width:80px;">
+                <input type="text" placeholder="Role name or ID">
+                <button class="btn btn-danger" style="padding:0.3rem 0.6rem;" onclick="this.parentElement.remove()">&#x2715;</button>
+            `;
+            pairs.appendChild(row);
+        }
+
+        function addRRSet() {
+            const sets = document.getElementById('rr-sets');
+            const set = document.createElement('div');
+            set.className = 'rr-set';
+            set.innerHTML = `
+                <hr style="border-color:var(--border);margin:0.75rem 0;">
+                <label>Message ID</label>
+                <input type="text" placeholder="Discord message ID">
+                <label>Channel</label>
+                <input type="text" placeholder="#roles">
+                <label>Mode</label>
+                <select>
+                    <option>Normal (toggle)</option>
+                    <option>Unique (only one at a time)</option>
+                    <option>Verify (remove reaction after assign)</option>
+                </select>
+                <fieldset style="margin-top:0.75rem;">
+                    <legend>Emoji &rarr; Role Pairs</legend>
+                    <div class="rr-pairs">
+                        <div style="display:flex;gap:0.5rem;margin-top:0.4rem;">
+                            <input type="text" placeholder="Emoji" style="width:80px;">
+                            <input type="text" placeholder="Role name or ID">
+                            <button class="btn btn-danger" style="padding:0.3rem 0.6rem;" onclick="this.parentElement.remove()">&#x2715;</button>
+                        </div>
+                    </div>
+                    <button class="btn btn-ghost" style="margin-top:0.5rem;font-size:0.8rem;" onclick="addRRPair(this)">+ Add Pair</button>
+                </fieldset>
+            `;
+            sets.appendChild(set);
+        }
+
+        function addRMPair(btn) {
+            const pairs = btn.previousElementSibling;
+            const row = document.createElement('div');
+            row.style.cssText = 'display:flex;gap:0.5rem;margin-top:0.4rem;';
+            row.innerHTML = `
+                <input type="text" placeholder="Button label">
+                <input type="text" placeholder="Role name or ID">
+                <button class="btn btn-danger" style="padding:0.3rem 0.6rem;" onclick="this.parentElement.remove()">&#x2715;</button>
+            `;
+            pairs.appendChild(row);
+        }
+
+        function addRMSet() {
+            const sets = document.getElementById('rm-sets');
+            const set = document.createElement('div');
+            set.className = 'rm-set';
+            set.innerHTML = `
+                <hr style="border-color:var(--border);margin:0.75rem 0;">
+                <label>Menu Title</label>
+                <input type="text" placeholder="Pick your roles">
+                <label>Channel to post in</label>
+                <select class="channel-select"><option value="">— Select a channel —</option></select>
+                <label>Mode</label>
+                <select>
+                    <option>Normal (toggle)</option>
+                    <option>Unique (only one at a time)</option>
+                </select>
+                <fieldset style="margin-top:0.75rem;">
+                    <legend>Button &rarr; Role Pairs</legend>
+                    <div class="rm-pairs">
+                        <div style="display:flex;gap:0.5rem;margin-top:0.4rem;">
+                            <input type="text" placeholder="Button label">
+                            <input type="text" placeholder="Role name or ID">
+                            <button class="btn btn-danger" style="padding:0.3rem 0.6rem;" onclick="this.parentElement.remove()">&#x2715;</button>
+                        </div>
+                    </div>
+                    <button class="btn btn-ghost" style="margin-top:0.5rem;font-size:0.8rem;" onclick="addRMPair(this)">+ Add Pair</button>
+                </fieldset>
+            `;
+            sets.appendChild(set);
+            if (typeof populateChannels === 'function') populateChannels(set);
+        }
+
+        function addCustomCommand() {
+            const list = document.getElementById('cc-list');
+            const row = document.createElement('div');
+            row.style.cssText = 'display:flex;gap:0.5rem;margin-top:0.4rem;';
+            row.innerHTML = `
+                <input type="text" placeholder="command-name" style="width:140px;">
+                <input type="text" placeholder="Response text">
+                <button class="btn btn-danger" style="padding:0.3rem 0.6rem;" onclick="this.parentElement.remove()">&#x2715;</button>
+            `;
+            list.appendChild(row);
+        }
+    </script>
+
+    <script src="server.js"></script>
+    <script src="nav.js"></script>
+    <script>
+        // Auto-open a module when arriving from server-commands.html (?open=id)
+        const _openParam = new URLSearchParams(location.search).get('open');
+        if (_openParam) {
+            const _card = document.getElementById('card-' + _openParam);
+            if (_card && !_card.classList.contains('disabled')) {
+                openModule(_openParam, _card.querySelector('h3').textContent.trim());
+            }
+        }
+    </script>
+</body>
+</html>

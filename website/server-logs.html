@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logs &ndash; Graphite</title>
+    <link rel="stylesheet" href="style.css">
+    <script>try{var m=localStorage.getItem('sidebarMode');if(m==='expanded'||m==='collapsed')document.documentElement.classList.add('sidebar-'+m);if(m!=='expanded'&&m!=='collapsed'&&sessionStorage.getItem('sidebarNavHover')){document.documentElement.classList.add('sidebar-nav-open');sessionStorage.removeItem('sidebarNavHover')}}catch(e){}</script>
+    <style>
+        .log-filters {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+        .log-filter-btn {
+            padding: 0.35rem 0.85rem;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+        .log-filter-btn:hover { color: var(--text); border-color: #3d3d48; }
+        .log-filter-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+        .activity-log { margin-top: 0; }
+        .log-entry-detail {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.15rem;
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-mark">G</div>
+            <span class="logo-text">Graphite</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="index.html" class="nav-item">
+                <span class="nav-icon"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1L1 7h2v7h4v-4h2v4h4V7h2L8 1z"/></svg></span>
+                <span class="nav-label">Home</span>
+            </a>
+            <a href="commands.html" class="nav-item">
+                <span class="nav-icon"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="3" width="14" height="2" rx="1"/><rect x="1" y="7" width="14" height="2" rx="1"/><rect x="1" y="11" width="14" height="2" rx="1"/></svg></span>
+                <span class="nav-label">Commands</span>
+            </a>
+            <a href="support.html" class="nav-item">
+                <span class="nav-icon"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 2h12a1 1 0 011 1v8a1 1 0 01-1 1H5l-3 2V3a1 1 0 011-1z"/></svg></span>
+                <span class="nav-label">Support</span>
+            </a>
+            <div class="sidebar-divider"></div>
+            <a href="dashboard.html" class="nav-item active">
+                <span class="nav-icon"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg></span>
+                <span class="nav-label">Dashboard</span>
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <button class="mode-trigger" title="Sidebar layout">
+                <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="2" width="3" height="12" rx="1"/><rect x="6" y="2" width="9" height="12" rx="1"/></svg>
+            </button>
+        </div>
+    </aside>
+
+    <div class="app-layout">
+        <div class="topbar">
+            <a href="index.html">Home</a>
+            <span class="sep">/</span>
+            <a href="dashboard.html">Server Selection</a>
+            <span class="sep">/</span>
+            <a href="server-overview.html" id="bc-server">My Server</a>
+            <span class="sep">/</span>
+            <span class="current">Logs</span>
+        </div>
+
+        <script>try{var _gi=new URLSearchParams(location.search).get('guild');if(_gi){var _gc=localStorage.getItem('guild_'+_gi);if(_gc)document.getElementById('bc-server').textContent=JSON.parse(_gc).name}}catch(e){}</script>
+        <div class="server-subnav">
+            <a href="server-overview.html" class="subnav-link" data-page="server-overview">Server</a>
+            <a href="modules.html" class="subnav-link" data-page="modules">Modules</a>
+            <a href="server-commands.html" class="subnav-link" data-page="server-commands">Commands</a>
+            <a href="server-logs.html" class="subnav-link active" data-page="server-logs">Logs</a>
+        </div>
+
+        <div class="page">
+
+            <div class="server-bar">
+                <img src="https://cdn.discordapp.com/embed/avatars/0.png" alt="Server Icon" id="server-icon">
+                <span class="server-name" id="server-name">My Server</span>
+                <a href="dashboard.html" class="switch-link">Switch Server</a>
+            </div>
+
+            <p class="section-heading">Activity Log</p>
+
+            <div class="log-filters">
+                <button class="log-filter-btn active" data-filter="all">All</button>
+                <button class="log-filter-btn" data-filter="enabled">Enabled</button>
+                <button class="log-filter-btn" data-filter="disabled">Disabled</button>
+                <button class="log-filter-btn" data-filter="changed">Changed</button>
+            </div>
+
+            <div class="activity-log">
+                <div class="activity-log-header">Recent Changes</div>
+                <div class="log-entry" data-type="enabled">
+                    <div class="log-dot enabled"></div>
+                    <div class="log-text">
+                        Moderation module <strong>enabled</strong>
+                        <div class="log-entry-detail">by @admin</div>
+                    </div>
+                    <div class="log-time">Just now</div>
+                </div>
+                <div class="log-entry" data-type="changed">
+                    <div class="log-dot changed"></div>
+                    <div class="log-text">
+                        Automod &mdash; banned words list updated
+                        <div class="log-entry-detail">by @moderator</div>
+                    </div>
+                    <div class="log-time">2 hours ago</div>
+                </div>
+                <div class="log-entry" data-type="disabled">
+                    <div class="log-dot disabled"></div>
+                    <div class="log-text">
+                        Welcome module <strong>disabled</strong>
+                        <div class="log-entry-detail">by @admin</div>
+                    </div>
+                    <div class="log-time">Yesterday</div>
+                </div>
+                <div class="log-entry" data-type="changed">
+                    <div class="log-dot changed"></div>
+                    <div class="log-text">
+                        Mod Logs &mdash; added Message Deletes to tracked events
+                        <div class="log-entry-detail">by @admin</div>
+                    </div>
+                    <div class="log-time">2 days ago</div>
+                </div>
+                <div class="log-entry" data-type="enabled">
+                    <div class="log-dot enabled"></div>
+                    <div class="log-text">
+                        Mod Logs module <strong>enabled</strong>
+                        <div class="log-entry-detail">by @admin</div>
+                    </div>
+                    <div class="log-time">3 days ago</div>
+                </div>
+                <div class="log-entry" data-type="changed">
+                    <div class="log-dot changed"></div>
+                    <div class="log-text">
+                        Levels &mdash; XP cooldown changed to 60s
+                        <div class="log-entry-detail">by @admin</div>
+                    </div>
+                    <div class="log-time">5 days ago</div>
+                </div>
+                <div class="log-entry" data-type="disabled">
+                    <div class="log-dot disabled"></div>
+                    <div class="log-text">
+                        Giveaways module <strong>disabled</strong>
+                        <div class="log-entry-detail">by @moderator</div>
+                    </div>
+                    <div class="log-time">1 week ago</div>
+                </div>
+            </div>
+
+        </div>
+
+        <footer>
+            <span>&copy; 2026 Graphite Bot</span>
+            <a href="privacy.html">Privacy Policy</a>
+            <a href="terms.html">Terms of Service</a>
+        </footer>
+    </div>
+
+    <script src="server.js"></script>
+    <script>
+        document.querySelectorAll('.log-filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.log-filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const filter = btn.dataset.filter;
+                document.querySelectorAll('.log-entry[data-type]').forEach(entry => {
+                    entry.style.display = (filter === 'all' || entry.dataset.type === filter) ? '' : 'none';
+                });
+            });
+        });
+    </script>
+
+    <script src="nav.js"></script>
+</body>
+</html>
