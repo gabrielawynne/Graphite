@@ -1,6 +1,14 @@
+<div align="center">
+
+<img src="logo.svg" alt="Graphite logo" width="150">
+
 # Graphite
 
 A Discord moderation and community bot with a web-based dashboard for per-server configuration.
+
+[**System design**](DESIGN.md) · [What it does](#what-it-does) · [Stack](#stack) · [Project structure](#project-structure)
+
+</div>
 
 ## What it does
 
@@ -68,3 +76,5 @@ Graphite/
    ```
    py server.py
    ```
+
+<sub>Logo: ASCII art drawn in code.</sub>
